@@ -28,10 +28,12 @@ function phoneLinks(contact, { stop = false } = {}) {
         `<a href="${esc(telHref(p))}" class="contact-link phone-link"${extra}><i class="fas fa-phone"></i> ${esc(formatPhoneNumber(p))}</a>`);
 }
 
+// On a narrow screen an email may wrap only after "@" or before a "."; nothing changes on wide screens
+const emailBreaks = e => esc(e).replace(/@/g, '@<wbr>').replace(/\./g, '<wbr>.');
 function emailLinks(contact, { stop = false } = {}) {
     const extra = stop ? ' onclick="event.stopPropagation();"' : '';
     return getEmails(contact).map(e =>
-        `<a href="${esc(mailHref(e))}" class="contact-link email-link"${extra}><i class="fas fa-envelope"></i> ${esc(e)}</a>`);
+        `<a href="${esc(mailHref(e))}" class="contact-link email-link"${extra}><i class="fas fa-envelope"></i> <span class="email-text">${emailBreaks(e)}</span></a>`);
 }
 
 // A person can be saved with any free-text name, or none at all

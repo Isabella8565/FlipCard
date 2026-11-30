@@ -96,10 +96,21 @@ export function renderNavigation(container, currentPage = '/scan') {
         e.preventDefault();
         setContactsMenu(container, contactsTab.getAttribute('aria-expanded') !== 'true');
     });
+    // On a phone the menu floats over the page, so choosing Contacts or Prospects closes it
+    const isPhone = () => window.matchMedia && window.matchMedia('(max-width: 600px)').matches;
     container.querySelectorAll('.side-subtab').forEach(a =>
-        a.addEventListener('click', () => setContactsGroup(a.dataset.group)));
+        a.addEventListener('click', () => {
+            setContactsGroup(a.dataset.group);
+            if (isPhone()) contactsMenuOpen = false;
+        }));
     if (!menuCloserAdded) {
         menuCloserAdded = true;
+        // On a phone, a tap anywhere outside the floating menu closes it
+        document.addEventListener('click', (e) => {
+            const nav = document.getElementById('nav');
+            if (!nav || !(window.matchMedia && window.matchMedia('(max-width: 600px)').matches)) return;
+            if (!e.target.closest('.side-tab[data-menu="contacts"], #contactsMenu')) setContactsMenu(nav, false);
+        });
         // Esc closes the menu
         document.addEventListener('keydown', (e) => {
             const nav = document.getElementById('nav');

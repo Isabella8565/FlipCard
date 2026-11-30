@@ -1047,3 +1047,147 @@ body { background: #f7f1dd; }
 :is(#app, .page-ghost) .fu-reminder-item:focus-visible .fu-reminder-name { text-decoration: underline; }
 :is(#app, .page-ghost) .fu-reminder-item:focus-visible { outline: none; }
 :is(#app, .page-ghost) .fu-reminder-name { font: 500 1.02rem/1.3 var(--serif); color: #2f4a34; }
+
+/* ======================================================================
+   PHONE LAYOUT (screens up to 600 px). Desktop and tablet are not affected.
+   1. Compact: smaller padding, gaps and titles, so pages are shorter.
+   2. Connections menu: Contacts and Prospects drop down below Connections.
+   3. Nothing wider than the screen: text wraps, emails break only at @ and dots.
+   ====================================================================== */
+@media (max-width: 600px) {
+    /* ---- Never wider than the screen ---- */
+    html, body { overflow-x: hidden; }
+    #app #page-content, #app #page-content * { box-sizing: border-box; min-width: 0; }
+    #app #page-content :is(img, input, select, textarea, pre, table) { max-width: 100%; }
+    #app #page-content :is(p, li, h1, h2, h3, span, a, label, .detail-value, .dv-value, .helper-text) { overflow-wrap: break-word; }
+    #app #page-content pre { white-space: pre-wrap; }
+    #app .email-text { overflow-wrap: normal; word-break: normal; }
+    #app #page-content [style*="max-width: 600px"] { max-width: 100% !important; }
+    #app #page-content .btn { white-space: normal; max-width: 100%; }
+    #app #page-content :is(.button-group, .action-buttons, .action-buttons-small, .filter-actions) { flex-wrap: wrap; gap: 0.5rem; }
+    #app #page-content .btn i { font-size: 1em; display: inline-block; margin: 0 0.35rem 0 0; vertical-align: -0.05em; }   /* small icon beside the text */
+
+    /* ---- Compact page frame ---- */
+    #app main#content { padding: 0.6rem 0.55rem 0.4rem; }
+    #app #page-content { padding: 1rem 0.85rem 1.1rem; border-radius: 12px; }
+    #app .page-header { margin-bottom: 0.9rem; padding-bottom: 0.6rem; }
+    #app .page-header h1, #app .events-head h1 { font-size: 1.55rem; line-height: 1.2; gap: 0.45rem; }
+    #app .page-header h1 i, #app .events-head h1 i { font-size: 0.6em; }
+    #app #page-content h2 { font-size: 1.15rem; margin: 0 0 0.6rem; }
+    #app #page-content h3 { font-size: 1rem; }
+    #app main#content { line-height: 1.55; }
+    #app footer { padding: 0.6rem; }
+    #app footer p { font-size: 0.72rem; margin: 0.1rem 0; }
+
+    /* Boxes: less padding, smaller gaps */
+    #app #page-content :is(.search-filters, .card-preview, .detail-section, .card-image-container, .upload-preview,
+        .form-section .placeholder-section, .event-card, .contact-card, .fu-card, .quick-note-block, .quick-note-open) {
+        padding: 0.8rem 0.85rem;
+        margin-bottom: 0.7rem;
+        border-radius: 10px;
+    }
+    #app #page-content .form-section { padding: 0; margin: 0 0 0.6rem; }
+    #app #page-content :is(.form-grid, .filter-row) { grid-template-columns: minmax(0, 1fr) !important; display: grid; gap: 0.55rem; }
+    #app #page-content :is(.form-group, .filter-group) { margin-bottom: 0.45rem; }
+    #app #page-content .detail-section h3 { margin-bottom: 0.55rem; padding-bottom: 0.35rem; }
+    #app #page-content .detail-field { margin-bottom: 0.55rem; }
+    #app #page-content :is(input:not([type="checkbox"]):not([type="file"]), select:not(.priority-badge-select), textarea) { padding: 0.55rem 0.7rem; font-size: 16px; }
+    #app #page-content textarea { min-height: 5.5rem; }
+    #app #page-content .status-message { padding: 0.6rem 0.75rem; margin-bottom: 0.7rem; font-size: 0.92rem; }
+
+    /* ---- Top bar and the Connections menu ---- */
+    #app .side { padding: 0.5rem 0.6rem 0; row-gap: 0.35rem; }
+    #app .side-rolodex { --side-w: 34px; }
+    #app .side-brand .logo-text { font-size: 1.1rem; }
+    #app .side-tabs {
+        flex-wrap: wrap;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        gap: 0 0.15rem;
+        align-items: flex-start;
+    }
+    #app .side-tabs { justify-content: space-between; flex-wrap: nowrap; }
+    #app .side-tabs > li { display: flex; flex-direction: column; align-items: flex-start; flex: 0 0 auto; }
+    #app .nav-links a.side-tab { padding: 0.45rem 0.3rem 0.5rem; font-size: 0.84rem; gap: 0.3rem; }
+    #app .nav-links a.side-tab .tab-icon { width: 15px; }
+    /* Contacts and Prospects drop down as a list right under Connections */
+    /* Contacts and Prospects: a small cream card floating under Connections, over the page */
+    #app .side-tabs > li { position: relative; }
+    #app .side-subtabs {
+        position: absolute;
+        top: calc(100% + 0.3rem);
+        left: -0.2rem;
+        z-index: 60;
+        min-width: 11rem;
+        flex-direction: column;
+        gap: 0.15rem;
+        margin: 0;
+        padding: 0.4rem;
+        border: none;
+        border-radius: 14px;
+        /* cream, fading very softly toward the bottom so it blends with the page */
+        background: linear-gradient(to bottom, #f7f1dd 0%, #f7f1dd 60%, rgba(247, 241, 221, 0.93) 100%);
+        box-shadow: 0 14px 30px rgba(47, 74, 52, 0.16), 0 3px 8px rgba(47, 74, 52, 0.08);
+    }
+    #app .nav-links a.side-subtab {
+        padding: 0.55rem 0.7rem;
+        font-size: 0.92rem;
+        white-space: nowrap;
+        border-radius: 10px;
+        color: #2f4a34;
+    }
+    #app .nav-links a.side-subtab.active { background: rgba(232, 185, 58, 0.18); font-weight: 600; }
+
+    /* ---- Scan ---- */
+    #app #page-content .upload-area { padding: 1.4rem 1rem; }
+    #app #page-content .upload-area i { font-size: 2.2rem; }
+    #app #page-content .scan-save-bar { margin: 0.9rem -0.85rem -0.8rem; padding: 0.7rem 0.85rem; }
+    #app #page-content .scan-save-bar.has-duplicate .dup-line { white-space: normal; flex-basis: 100%; }
+    #app #page-content .list-field-row { display: flex; gap: 0.4rem; }
+    #app #page-content .list-field-row input { flex: 1; }
+    #app #page-content .placeholder-section { text-align: left; }
+    #app #page-content .placeholder-section > i.fa-3x { font-size: 2rem; }
+
+    /* ---- Contacts / Prospects lists ---- */
+    #app #page-content .search-filters.list-search { padding: 0.5rem; }
+    #app #page-content .list-search-row { grid-template-columns: minmax(0, 1fr) auto; gap: 0.4rem; }
+    #app #page-content .list-search-row #searchInput { font-size: 15px; padding: 0.55rem 0.65rem; }
+    #app #page-content .list-search-row #toggleFiltersBtn { width: auto; padding: 0.5rem 0.65rem; font-size: 0.85rem; }
+    #app #page-content .contact-card { max-width: 100%; }
+    #app #page-content .contact-header { gap: 0.5rem; margin-bottom: 0.5rem; padding-bottom: 0.5rem; }
+    #app #page-content .contact-name { font-size: 1.12rem; }
+    #app #page-content .contact-meta { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin-top: 0.5rem; }
+    #app #page-content .contact-meta .meta-item { flex: 0 1 auto; max-width: 100%; white-space: normal; }
+    #app #page-content .contact-links { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin-top: 0.45rem; }
+    #app #page-content .contact-links .contact-link { max-width: 100%; }
+    #app #page-content .contact-note-preview { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+    /* ---- Contact detail ---- */
+    #app #page-content .detail-top { padding: 0 0 0.9rem; margin-bottom: 0.9rem; }
+    #app #page-content .dv-name { font-size: 1.75rem; }
+    #app #page-content .dv-badges { margin: 0.6rem 0 0.8rem; gap: 0.45rem; }
+    #app #page-content .dv-line { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; padding: 0.4rem 0; }
+    #app #page-content .dv-value { flex-wrap: wrap; }
+    #app #page-content .dv-boxes { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; margin-bottom: 0.7rem; }
+    #app #page-content .dv-grid { gap: 0.1rem 0.9rem; }
+    #app #page-content .dv-box-action { margin-top: 0.6rem; padding-top: 0.6rem; }
+    #app #page-content .contact-detail > div > .action-buttons { gap: 0.5rem; padding-top: 0.8rem; margin-top: 0.4rem; }
+
+    /* ---- Follow-up ---- */
+    #app #page-content .fu-main h2 { font-size: 1.25rem; margin-bottom: 0.7rem; }
+    #app #page-content .fu-cards { gap: 0.6rem; }
+    #app #page-content .fu-card { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    #app #page-content .fu-card-name h3 { font-size: 1.2rem; }
+    #app #page-content .fu-reminders { margin-top: 1.2rem; }
+    #app #page-content .fu-over90 { margin-top: 1.4rem; }
+
+    /* ---- Events ---- */
+    #app #page-content .events-head { flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.8rem; }
+    #app #page-content .events-head .btn { padding: 0.45rem 0.75rem; font-size: 0.9rem; }
+    #app #page-content .event-card .contact-meta { flex-direction: column; gap: 0.2rem; }
+    #app #page-content .event-title-row { gap: 0.5rem; }
+    #app #page-content .event-title-row h1 { font-size: 1.45rem; }
+    #app #page-content .event-detail { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+    #app #page-content .rename-event-form { flex-wrap: wrap; }
+}

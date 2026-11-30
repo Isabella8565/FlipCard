@@ -300,7 +300,7 @@ export function renderScanPage(container) {
                                 <i class="fas fa-map-marker-alt"></i> ${escapeHtml(contact.meetingLocation)}
                             </a></p>` : ''}
                         ${(contact.emails || []).length ? `<p><strong>Email:</strong> ${contact.emails.map(e =>
-                            `<a href="mailto:${encodeURIComponent(e).replace(/%40/g, '@')}" class="contact-link">${escapeHtml(e)}</a>`).join(', ')}</p>` : ''}
+                            `<a href="mailto:${encodeURIComponent(e).replace(/%40/g, '@')}" class="contact-link email-text">${escapeHtml(e).replace(/@/g, '@<wbr>').replace(/\./g, '<wbr>.')}</a>`).join(', ')}</p>` : ''}
                         ${(contact.phones || []).length ? `<p><strong>Phone:</strong> ${contact.phones.map(p =>
                             `<a href="tel:${escapeHtml(p.replace(/[^\d+]/g, ''))}" class="contact-link">${escapeHtml(p)}</a>`).join(', ')}</p>` : ''}
                     </div>
