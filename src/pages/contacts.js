@@ -4,6 +4,7 @@ import { getContactsGroup } from '../components/navigation.js';
 import { eventStore, contactIsAtEvent } from '../data/events.js';
 import { meetingDateHint } from '../utils/event-date.js';
 import { formatDate } from '../utils/date-format.js';
+import { REMINDER_MODES, reminderModeOf, nextReminderDate, reminderStatus } from '../utils/reminders.js';
 import { renderListField, readListField, wireListField } from '../components/list-field.js';
 import { getDaysSinceLastContact, formatPhoneNumber, formatTimeSinceLastContact, formatDaysAgo, isValidEmail, isValidLinkedInUrl } from '../utils/extraction.js';
 
@@ -28,6 +29,28 @@ function phoneLinks(contact, { stop = false } = {}) {
         `<a href="${esc(telHref(p))}" class="contact-link phone-link"${extra}><i class="fas fa-phone"></i> ${esc(formatPhoneNumber(p))}</a>`);
 }
 
+// "Remind me": every 1 week / 2 weeks / 1 month, or on a specific date (for Needs reminder)
+function reminderChoiceHTML(c, idPrefix) {
+    const mode = reminderModeOf(c);
+    return `
+        <div class="reminder-choice" id="${idPrefix}reminderChoice">
+            <label for="${idPrefix}reminderMode">Remind me</label>
+            <div class="reminder-choice-row">
+                <select id="${idPrefix}reminderMode" class="reminder-mode">
+                    ${REMINDER_MODES.map(m => `<option value="${m.value}" ${mode === m.value ? 'selected' : ''}>${m.label}</option>`).join('')}
+                </select>
+                <span class="reminder-date-wrap" id="${idPrefix}reminderDateWrap" ${mode === 'date' ? '' : 'hidden'}>
+                    <input type="date" id="${idPrefix}reminderDate" class="reminder-date" value="${esc(c.reminderDate || '')}" aria-label="Reminder date">
+                </span>
+            </div>
+        </div>`;
+}
+function nextReminderHTML(c) {
+    const next = nextReminderDate(c);
+    const status = reminderStatus(next);
+    return `<span class="reminder-next">Next reminder: ${next ? esc(formatDate(next)) : 'choose a date'}</span>
+        <span class="reminder-status is-${status.kind}">${esc(status.text)}</span>`;
+}
 // On a narrow screen an email may wrap only after "@" or before a "."; nothing changes on wide screens
 const emailBreaks = e => esc(e).replace(/@/g, '@<wbr>').replace(/\./g, '<wbr>.');
 function emailLinks(contact, { stop = false } = {}) {
@@ -358,6 +381,11 @@ export function renderContactsPage(container) {
                                     ${statusToggle('needsReminder', 'needs-reminder', 'bell', 'Needs reminder')}
                                 </div>
                             </div>
+                            ${contact.needsReminder ? `
+                            <div class="detail-field dv-wide dv-reminder">
+                                ${reminderChoiceHTML(contact, 'detail_')}
+                                <div class="reminder-next-line" id="detailReminderNext">${nextReminderHTML(contact)}</div>
+                            </div>` : ''}
                         </div>
                         <!-- Record Follow-up lives with the follow-up information it updates -->
                         <div class="dv-box-action">
@@ -719,6 +747,7 @@ export function renderContactsPage(container) {
                     <div class="form-group">
                         <label><input type="checkbox" id="edit_needsFollowUp" ${d.needsFollowUp ? 'checked' : ''} style="width:auto;"> Needs follow-up</label>
                         <label><input type="checkbox" id="edit_needsReminder" ${d.needsReminder ? 'checked' : ''} style="width:auto;"> Needs reminder</label>
+                        <div id="editReminderWrap" ${d.needsReminder ? '' : 'hidden'}>${reminderChoiceHTML(d, 'edit_')}</div>
                     </div>
                     <div class="action-buttons">
                         <button type="submit" class="btn btn-primary" id="saveEditBtn"><i class="fas fa-save"></i> Save Changes</button>
@@ -1165,6 +1194,18 @@ export function renderContactsPage(container) {
             });
         });
 
+        // Reminder choice: saved at once, and the next reminder date is worked out again
+        const saveReminder = () => {
+            const mode = document.getElementById('detail_reminderMode').value;
+            const dateInput = document.getElementById('detail_reminderDate');
+            document.getElementById('detail_reminderDateWrap').hidden = mode !== 'date';
+            if (mode === 'date' && !dateInput.value) { dateInput.focus(); }
+            const updated = contactStore.updateContact(currentState.selectedContactId, { reminderMode: mode, reminderDate: dateInput.value });
+            if (updated) document.getElementById('detailReminderNext').innerHTML = nextReminderHTML(updated);
+        };
+        document.getElementById('detail_reminderMode')?.addEventListener('change', saveReminder);
+        document.getElementById('detail_reminderDate')?.addEventListener('change', saveReminder);
+
         // Edit contact button
         const editContactBtn = document.getElementById('editContactBtn');
         if (editContactBtn) {
@@ -1229,6 +1270,12 @@ export function renderContactsPage(container) {
         };
         document.getElementById('cancelEditBtn')?.addEventListener('click', leave);
         document.getElementById('cancelEditTop')?.addEventListener('click', leave);
+        document.getElementById('edit_needsReminder')?.addEventListener('change', e => {
+            document.getElementById('editReminderWrap').hidden = !e.target.checked;
+        });
+        document.getElementById('edit_reminderMode')?.addEventListener('change', e => {
+            document.getElementById('edit_reminderDateWrap').hidden = e.target.value !== 'date';
+        });
         const form = document.getElementById('editContactForm');
         if (form) {
             wireListField(form, 'phones');
@@ -1255,7 +1302,9 @@ export function renderContactsPage(container) {
                 priority: document.getElementById('edit_priority').value,
                 notes: document.getElementById('edit_notes').value,
                 needsFollowUp: document.getElementById('edit_needsFollowUp').checked,
-                needsReminder: document.getElementById('edit_needsReminder').checked
+                needsReminder: document.getElementById('edit_needsReminder').checked,
+                reminderMode: document.getElementById('edit_reminderMode').value,
+                reminderDate: document.getElementById('edit_reminderDate').value
                 // The About this person fields are no longer in this form; whatever was
                 // saved in them before is left as it is
             };

@@ -7,6 +7,7 @@
 import { contactStore } from '../data/contacts.js';
 import { getDaysSinceLastContact, needsFollowUp, formatDaysAgo } from '../utils/extraction.js';
 import { formatDate } from '../utils/date-format.js';
+import { nextReminderDate, reminderStatus } from '../utils/reminders.js';
 
 const PRIORITIES = ['High', 'Medium', 'Low'];
 
@@ -127,18 +128,22 @@ export function renderFollowUpPage(container) {
     // ---------- Reminders: everyone with "Needs reminder" turned on ----------
     // The switch has no e-mail, notification or calendar behind it; this list is what it does.
     function renderReminders() {
-        const people = contactStore.getAllContacts().filter(c => c.needsReminder === true).sort(byPriorityThenOldest);
+        // Next reminder date for each person; overdue first, then due soonest (no date chosen: last)
+        const people = contactStore.getAllContacts().filter(c => c.needsReminder === true)
+            .map(c => ({ c, next: nextReminderDate(c) }))
+            .sort((a, b) => (a.next || '9999') < (b.next || '9999') ? -1 : (a.next || '9999') > (b.next || '9999') ? 1 : byPriorityThenOldest(a.c, b.c));
         return `
             <section class="fu-reminders" id="reminders">
                 <h2><i class="fas fa-bell"></i> Reminders <span class="fu-count">${people.length}</span></h2>
                 ${people.length ? `
                 <ul class="fu-reminder-list">
-                    ${people.map(c => `
+                    ${people.map(({ c, next }) => { const st = reminderStatus(next); return `
                         <li class="fu-reminder-item" data-contact-id="${esc(c.id)}" tabindex="0">
                             <span class="fu-reminder-name">${esc(displayName(c))}</span>
                             ${c.company ? `<span>${esc(c.company)}</span>` : ''}
-                            <span class="fu-muted">Last contact ${c.lastContactDate ? timeAgo(c.lastContactDate) : 'never'}</span>
-                        </li>`).join('')}
+                            <span class="fu-reminder-when">Next reminder ${next ? esc(formatDate(next)) : '(choose a date)'}</span>
+                            <span class="reminder-status is-${st.kind}">${esc(st.text)}</span>
+                        </li>`; }).join('')}
                 </ul>` : '<p class="helper-text">No reminders. Turn on Needs reminder for a person to see them here.</p>'}
             </section>
         `;
