@@ -1,0 +1,13 @@
+{
+  "name": "business-card-manager",
+  "version": "1.0.0",
+  "description": "A web app to scan, manage, and follow up on business cards",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "python3 server.py 8000",
+    "dev": "python3 server.py 8000"
+  },
+  "keywords": ["business-card", "contact-manager", "follow-up"],
+  "author": "",
+  "license": "MIT"
+}

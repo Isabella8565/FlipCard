@@ -1,0 +1,465 @@
+/* FlipCard · Rolodex theme (direction 1, improved navigation).
+   Loaded after main.css and only changes the look. */
+
+:root {
+    --paper: #f3ead3;        /* page background */
+    --card: #fffdf4;         /* cards and the active tab */
+    --card-edge: #e6dcc2;
+    --green: #2f4a34;        /* main color */
+    --green-dark: #233826;
+    --green-soft: #e3eadb;
+    --brown: #5b4a33;        /* text and accents */
+    --brown-soft: #8a7a5f;
+    --red: #b23b2e;
+    --yellow: #c99a1c;
+    --gray: #8b8577;
+    --serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --shadow: 0 1px 2px rgba(60, 45, 20, 0.08), 0 4px 12px rgba(60, 45, 20, 0.08);
+}
+
+body {
+    font-family: var(--sans);
+    color: var(--brown);
+    background-color: var(--paper);
+}
+
+h1, h2, h3, .page-header h1, .form-section h2, .follow-up-list-header h2 {
+    font-family: var(--serif);
+    color: var(--green);
+    font-weight: 700;
+}
+
+.lang-label { color: var(--brown-soft); }
+
+/* ---------- Header ---------- */
+nav#nav {
+    background: var(--paper);
+    color: var(--green);
+    padding: 1.25rem 2rem 0;
+    display: block;
+    box-shadow: none;
+    border-bottom: 3px solid var(--green);
+    position: relative;
+}
+
+.app-header {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.01em;
+}
+
+.logo-dot { color: var(--brown); padding: 0 0.15rem; }
+
+/* A tiny Rolodex wheel next to the brand */
+.logo-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 3px solid var(--green);
+    position: relative;
+    display: inline-block;
+}
+.logo-mark::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.era-badge {
+    background: var(--green);
+    color: var(--card);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+}
+
+/* ---------- Rolodex index tabs ---------- */
+.nav-links.index-tabs {
+    max-width: 1200px;
+    margin: 1.1rem auto 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 0.35rem;
+    list-style: none;
+    padding: 0 0.5rem;
+}
+
+.nav-links a.index-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--green);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.55rem 1.15rem 0.5rem;
+    border-radius: 10px 10px 0 0;
+    border: 1px solid var(--green-dark);
+    border-bottom: none;
+    position: relative;
+    top: 3px;               /* sit on the header's bottom rule */
+    transition: background-color 0.15s, transform 0.15s;
+}
+.nav-links a.index-tab .lang-label { color: rgba(255, 255, 255, 0.75); }
+.nav-links a.index-tab:hover { background: #3a5a40; }
+
+/* Active tab: cream paper, raised in front of the others */
+.nav-links a.index-tab.active {
+    background: var(--card);
+    color: var(--green);
+    border: 1px solid var(--card-edge);
+    border-bottom: 3px solid var(--card);     /* covers the rule under it */
+    padding-top: 0.8rem;
+    transform: translateY(-4px);
+    box-shadow: 0 -4px 12px rgba(60, 45, 20, 0.18);
+    z-index: 2;
+}
+.nav-links a.index-tab.active .lang-label { color: var(--brown-soft); }
+.nav-links a.index-tab.active:hover { background: var(--card); }
+
+.tab-icon { display: inline-flex; align-items: center; }
+.tab-icon-svg { display: block; }
+
+.tabs-tagline {
+    position: absolute;
+    right: 2rem;
+    bottom: -1.75rem;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--brown-soft);
+}
+
+@media (max-width: 768px) {
+    nav#nav { padding: 1rem 0.75rem 0; }
+    .app-header { flex-direction: row; gap: 0.5rem; }
+    .logo { font-size: 1.3rem; }
+    .nav-links.index-tabs { justify-content: flex-start; overflow-x: auto; gap: 0.2rem; padding: 0; }
+    .nav-links a.index-tab { padding: 0.45rem 0.7rem; font-size: 0.9rem; }
+    .nav-links a.index-tab .lang-label { display: none; }
+    .tabs-tagline { right: 0.75rem; }
+}
+
+/* ---------- Page ---------- */
+main { padding-top: 2.75rem; }
+
+#page-content {
+    background: #faf5e4;
+    border: 1px solid var(--card-edge);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+.page-header { border-bottom: 2px solid var(--card-edge); }
+.page-header p, .helper-text { color: var(--brown-soft); }
+.page-header h1 i, .form-section h2 i, h2 i, h3 i { color: var(--brown); }
+
+footer { background: var(--green); }
+footer p { color: #dfe6d7; }
+
+/* ---------- Buttons ---------- */
+.btn {
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-weight: 600;
+}
+
+/* Main buttons (Record Follow-up, Save, Extract...): dark green, white text */
+.btn-primary,
+.btn-success {
+    background: var(--green);
+    color: #fff;
+    border: 1px solid var(--green);
+}
+.btn-primary:hover,
+.btn-success:hover {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+}
+
+/* Secondary buttons (Edit Contact, Cancel...): white, dark green border and text */
+.btn-secondary {
+    background: #fff;
+    color: var(--green);
+    border: 1.5px solid var(--green);
+}
+.btn-secondary:hover {
+    background: var(--green-soft);
+    color: var(--green-dark);
+}
+
+.btn:disabled { opacity: 0.5; }
+
+/* ---------- Forms, panels, messages ---------- */
+.search-filters,
+.card-preview,
+.detail-section,
+.card-image-container,
+.upload-preview {
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+.detail-section { padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+.card-image-container { padding: 1.25rem; }
+
+.form-group input,
+.form-group textarea,
+.form-group select,
+.filter-group input,
+.filter-group select {
+    background: #fff;
+    border: 1px solid #d9cdb0;
+    border-radius: 8px;
+    color: var(--brown);
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus,
+.filter-group input:focus,
+.filter-group select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(47, 74, 52, 0.15);
+    outline: none;
+}
+.form-group label, .filter-group label, .detail-label { color: var(--brown); }
+
+.upload-area {
+    background: var(--card);
+    border: 2px dashed #c9b991;
+    border-radius: 12px;
+}
+.upload-area:hover, .upload-area.dragover { border-color: var(--green); background: #fffbea; }
+.upload-area i { color: var(--green); }
+
+.placeholder-section {
+    background: var(--card);
+    border: 2px dashed #d6c8a4;
+    border-radius: 12px;
+}
+.placeholder-section i { color: var(--green); }
+
+.status-message { border-radius: 8px; }
+.status-info { background: #eef1e6; color: var(--green); border-left: 4px solid var(--green); }
+.status-success { background: #e4eedb; color: #2f5a2f; border-left: 4px solid #4b7a45; }
+.status-warning { background: #fbf0d4; color: #7a5a0e; border-left: 4px solid var(--yellow); }
+.status-error { background: #f8e1dc; color: #8a2a1f; border-left: 4px solid var(--red); }
+
+.back-button { color: var(--green); }
+.back-button:hover { color: var(--green-dark); }
+
+/* ---------- Rolodex contact cards ---------- */
+.contacts-list { gap: 1.25rem; }
+
+.contact-card {
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    position: relative;
+    padding-top: 1.6rem;
+}
+/* The two slots where a Rolodex card clips onto the wheel */
+.contact-card::before,
+.contact-card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 22px;
+    height: 9px;
+    background: var(--paper);
+    border: 1px solid var(--card-edge);
+    border-top: none;
+    border-radius: 0 0 11px 11px;
+}
+.contact-card::before { left: 38%; }
+.contact-card::after { right: 38%; }
+
+.contact-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 4px rgba(60, 45, 20, 0.1), 0 10px 22px rgba(60, 45, 20, 0.14);
+}
+.contact-name { font-family: var(--serif); color: var(--green); }
+.contact-company { color: var(--brown); }
+.contact-role, .meta-item { color: var(--brown-soft); }
+.contact-header { border-bottom: 1px dashed var(--card-edge); padding-bottom: 0.6rem; }
+
+.contact-link, .map-link, .detail-value a { color: var(--green); }
+.contact-link:hover, .map-link:hover, .detail-value a:hover { color: var(--green-dark); }
+
+.event-card { padding-top: 1.6rem; }
+
+/* ---------- Priority labels ---------- */
+.priority-badge {
+    border-radius: 6px;
+    padding: 0.2rem 0.55rem;
+    letter-spacing: 0.04em;
+    color: #fff;
+}
+.priority-high { background: var(--red); color: #fff; }
+.priority-medium { background: var(--yellow); color: #2b2210; }
+.priority-low { background: var(--gray); color: #fff; }
+
+/* ---------- Status labels ---------- */
+.status-indicator.needs-followup { background: #f3e2c4; color: #7a4e12; }
+.status-indicator.needs-reminder { background: #e3eadb; color: var(--green); }
+.date-display { color: var(--brown); }
+
+/* ---------- Follow-up page ---------- */
+.contacts-table {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+.contacts-table th {
+    background: var(--green);
+    color: #fff;
+    font-family: var(--sans);
+}
+.contacts-table td { border-bottom: 1px solid #eee4cc; }
+.contacts-table tbody tr:hover td { background: #fbf6e6; }
+.contacts-table tbody tr.over-90-days { background: #fff8f1; }
+
+.priority-group-row th {
+    background: #efe5cc !important;
+    color: var(--brown) !important;
+    font-family: var(--serif) !important;
+    font-size: 0.95rem;
+    text-align: left;
+    padding: 0.5rem 1rem;
+}
+.priority-group-row .priority-badge { margin-right: 0.5rem; }
+.priority-group-count { color: var(--brown-soft); font-family: var(--sans); font-weight: 400; font-size: 0.85rem; }
+
+/* Small red "Over 90 days" label */
+.over-90-flag {
+    background: var(--red);
+    color: #fff;
+    border-radius: 5px;
+    padding: 0.1rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.over-90-flag i { color: #fff; }
+.days-number.over-90, .over-90-warning { color: var(--red); }
+
+/* ---------- Scan: Rolodex wheel while recognizing ---------- */
+.recognizing-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+.rolodex-wheel {
+    width: 44px;
+    height: 44px;
+    flex: none;
+}
+.rolodex-wheel .wheel-cards {
+    transform-origin: 32px 30px;
+    animation: rolodex-spin 1.6s linear infinite;
+}
+@keyframes rolodex-spin {
+    to { transform: rotate(360deg); }
+}
+.placeholder-section .rolodex-wheel.big { width: 96px; height: 96px; margin-bottom: 0.5rem; }
+@media (prefers-reduced-motion: reduce) {
+    .rolodex-wheel .wheel-cards { animation-duration: 6s; }
+}
+#ocrProgressBar { background: var(--green) !important; }
+
+/* Checkboxes sit next to their label, not stretched across the row */
+.filter-group input[type="checkbox"],
+.form-group input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--green);
+}
+.filter-group label:has(input[type="checkbox"]) { justify-content: flex-start; }
+
+/* Section headings inside panels use the theme colors too */
+.detail-section h3,
+.card-preview h3,
+.card-image-container h3,
+.contacts-list-header h2 {
+    font-family: var(--serif);
+    color: var(--green);
+    border-bottom-color: var(--card-edge);
+}
+
+.date-display {
+    background: #f4ecd6;
+    color: var(--brown);
+}
+
+/* Buttons keep their label on one line; the row wraps instead */
+.btn { white-space: nowrap; }
+.action-buttons {
+    flex-wrap: wrap;
+    border-top-color: var(--card-edge);
+}
+
+/* ---------- Follow-up: Spin the wheel ---------- */
+.spin-wheel-area { margin: 1rem 0 1.25rem; }
+#spinWheelBtn { white-space: normal; text-align: left; }
+#spinWheelBtn .lang-label { color: rgba(255, 255, 255, 0.8); }
+
+.spin-wheel-panel {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--card-edge);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 1rem 1.25rem;
+}
+.spin-wheel-panel[hidden] { display: none; }
+
+.rolodex-wheel.spin-once { width: 88px; height: 88px; }
+/* Fast at first, slowing to a stop after 2 seconds (overrides the endless spin) */
+.rolodex-wheel.spin-once .wheel-cards {
+    animation: rolodex-spin-stop 2s cubic-bezier(0.15, 0.6, 0.25, 1) forwards;
+}
+@keyframes rolodex-spin-stop {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(1440deg); }
+}
+
+/* The card in the window flips as the wheel turns */
+.spin-card {
+    min-width: 240px;
+    background: #fff;
+    border: 1px solid var(--card-edge);
+    border-radius: 10px;
+    padding: 0.6rem 1rem;
+    box-shadow: inset 0 -3px 0 var(--card-edge);
+}
+.spin-card-name { font-family: var(--serif); font-size: 1.2rem; font-weight: 700; color: var(--green); }
+.spin-card-company { color: var(--brown-soft); font-size: 0.9rem; }
+.spin-stopped .spin-card { border-color: var(--green); box-shadow: 0 0 0 3px rgba(47, 74, 52, 0.15); }
+.spin-result { flex-basis: 100%; margin: 0; color: var(--brown); }
+
+@media (prefers-reduced-motion: reduce) {
+    .rolodex-wheel.spin-once .wheel-cards { animation-duration: 2s; animation-timing-function: steps(8, end); }
+}

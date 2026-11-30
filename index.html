@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Pages use addresses like index.html#/contacts (works on static hosting such as
+         GitHub Pages). An old address like /contacts or /contacts/ is turned into /#/contacts
+         before anything loads, so styles and scripts are found from the right folder. -->
+    <script>
+        (function () {
+            var m = location.pathname.match(/\/(scan|contacts|follow-up|events)\/?$/);
+            if (m && !location.hash) location.replace(location.pathname.slice(0, m.index + 1) + '#/' + m[1] + location.search);
+        })();
+    </script>
+    <title>FlipCard · Rolodex</title>
+    <link rel="stylesheet" href="src/styles/main.css">
+    <link rel="stylesheet" href="src/styles/theme-rolodex.css?v=4">
+    <link rel="stylesheet" href="src/styles/layout-rolodex.css?v=22">
+    <link rel="stylesheet" href="src/styles/theme-premium.css?v=43">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation will be inserted by JavaScript -->
+        <nav id="nav"></nav>
+        
+        <!-- Main content area -->
+        <main id="content">
+            <div id="page-content">
+                <!-- Page content will be loaded here -->
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading...</p>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer>
+            <p>FlipCard © 2026</p>
+            <p>Every card is a person worth remembering.</p>
+        </footer>
+    </div>
+    
+    <script type="module" src="src/index.js?v=100"></script>
+</body>
+</html>

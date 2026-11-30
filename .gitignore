@@ -1,0 +1,5 @@
+# macOS folder settings
+.DS_Store
+# Local helper for adding/removing test people in the browser; not part of the app
+tools/test-people.html
+# Note: .kiro is intentionally NOT ignored (specs are published)

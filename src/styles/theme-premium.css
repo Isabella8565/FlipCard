@@ -1,0 +1,1049 @@
+/* FlipCard main screen: clean, minimal, premium.
+   A slim sidebar (FlipCard, a small Rolodex, four text rows, the tagline at the bottom)
+   and a large content card on the right.
+
+   Only these colors are used:
+     #f7f1dd  page background
+     #ffffff  cards and content
+     #f3ead3  soft highlights (hover, chips, messages)
+     #fffdf4  light text on dark green
+     #2f4a34  main text, dark green
+     #5b4a33  brown text
+     #e8b93a  mustard accent
+     #6a9a8a  muted teal accent
+     #d8c9a3  borders and dividers
+   Priority badges: High #7a2e28, Medium #c99a1f, Low #6a9a8a, all with white text.
+   (Shadows and focus rings are soft, see-through versions of these. The small Rolodex
+   keeps its own black base and knobs, as on the real one.)
+
+   Loaded last. Every rule is scoped to the app (#app) and to the picture of the old
+   page that flips away during page switches (.page-ghost, which lives outside #app),
+   so the opening animation is not affected. Look only: no layout or logic changes. */
+
+:is(#app, .page-ghost) {
+    --paper: #f7f1dd;
+    --card: #ffffff;
+    --card-edge: #d8c9a3;
+    --green: #2f4a34;
+    --green-dark: #2f4a34;
+    --green-soft: #f3ead3;
+    --brown: #5b4a33;
+    --brown-soft: #5b4a33;
+    --mustard: #e8b93a;
+    --teal: #6a9a8a;
+    --teal-dark: #6a9a8a;
+    --wood: #5b4a33;
+    --red: #5b4a33;
+    --yellow: #e8b93a;
+    --gray: #d8c9a3;
+    --serif: 'Iowan Old Style', 'Baskerville', 'Palatino Linotype', Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --shadow: 0 1px 2px rgba(47, 74, 52, 0.05), 0 12px 32px rgba(47, 74, 52, 0.06);
+    font-family: var(--sans);
+    color: #5b4a33;
+}
+body { background: #f7f1dd; }
+#app { background: #f7f1dd; }
+
+/* ---------- Type ---------- */
+:is(#app, .page-ghost) :is(h1, h2, h3, h4) {
+    font-family: var(--serif);
+    font-weight: 500;
+    color: #2f4a34;
+    letter-spacing: 0.005em;
+}
+:is(#app, .page-ghost) .page-header h1 { font-size: 2.1rem; gap: 0.7rem; }
+:is(#app, .page-ghost) .page-header h1 i { font-size: 0.62em; color: #6a9a8a; }
+:is(#app, .page-ghost) :is(h2, h3) i { font-size: 0.8em; color: #5b4a33; }
+:is(#app, .page-ghost) .page-header { border-bottom: 1px solid #d8c9a3; padding-bottom: 1.25rem; margin-bottom: 2rem; }
+:is(#app, .page-ghost) :is(p, li, td, small, span, div) { border-color: #d8c9a3; }
+:is(#app, .page-ghost) :is(.page-header p, .helper-text, .upload-area p, .upload-hint, .preview-info,
+    .empty-state, .empty-state p, .table-summary, .table-summary p, .days-label, .meta-item, .contact-role) { color: #5b4a33; }
+:is(#app, .page-ghost) :is(.form-group label, .filter-group label, .detail-label) {
+    color: #2f4a34;
+    font-weight: 500;
+    font-size: 0.86rem;
+    letter-spacing: 0.01em;
+}
+:is(#app, .page-ghost) .detail-label { color: #5b4a33; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; }
+:is(#app, .page-ghost) :is(.detail-value, .contact-company) { color: #2f4a34; }
+:is(#app, .page-ghost) :is(.error-message, [style*="#e74c3c"]) { color: #5b4a33 !important; font-weight: 600; }
+
+/* ---------- Sidebar ---------- */
+#app nav#nav {
+    background: #f7f1dd;
+    border-right: 1px solid #d8c9a3;
+}
+#app .side {
+    background: none;
+    border: none;
+    padding: 2.25rem 1.6rem 1.75rem;
+    gap: 1.6rem;
+    min-height: 100%;
+}
+#app .side-brand { padding-right: 0; }
+#app .side-brand .logo-text {
+    font: 600 1.45rem/1.15 var(--serif);
+    color: #2f4a34;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+/* The small Rolodex: black base, round knobs, white cards in front, ROLODEX on the base */
+#app .side-desk {
+    margin: 0;
+    padding: 0 0 1.25rem;
+    justify-content: flex-start;
+    border-bottom: 1px solid #d8c9a3;
+}
+#app .side-desk::after { display: none; }
+#app .side-rolodex { --side-w: 72px; }          /* 72 x 91 */
+#app .side-rolodex .rolo { --rolo-card: #fffdf4; filter: drop-shadow(0 6px 10px rgba(47, 74, 52, 0.16)); }
+#app #sideRolodex .rolo-face { background: #fffdf4; border-color: #d8c9a3; }
+#app #sideRolodex :is(.rolo-title, .rolo-sub) { visibility: hidden; }
+#app #sideRolodex .rolo-tab.sticker { text-indent: 200%; }   /* words too small to read: pushed out of the sticker */
+#app #sideRolodex .rolo-tab.sticker-mustard { --sticker: #e8b93a; --sticker-edge: #e8b93a; }
+#app #sideRolodex .rolo-tab.sticker-teal    { --sticker: #6a9a8a; --sticker-edge: #6a9a8a; }
+#app #sideRolodex .rolo-tab.sticker-cream   { --sticker: #fffdf4; --sticker-edge: #d8c9a3; }
+#app #sideRolodex .rolo-tab.sticker-wood    { --sticker: #5b4a33; --sticker-edge: #5b4a33; }
+#app #sideRolodex .rolo-tab.sticker { background: var(--sticker); box-shadow: none; }
+/* ROLODEX on the base, large enough to read at this size */
+#app #sideRolodex .rolo-brand {
+    font-size: 1.75em;
+    right: auto; left: 50%;
+    transform: translateX(-50%);
+    bottom: 1.05em;
+    letter-spacing: 0.2em;
+    color: #fffdf4;
+}
+
+/* Options: simple text rows with thin icons */
+#app .side-tabs { gap: 0.1rem; margin: 0; }
+#app .nav-links a.side-tab,
+#app .nav-links a.side-tab:hover,
+#app .nav-links a.side-tab.active,
+#app .nav-links a.side-tab.active:hover {
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    margin: 0;
+}
+#app .nav-links a.side-tab {
+    position: relative;
+    gap: 0.85rem;
+    padding: 0.62rem 0.1rem;
+    color: #5b4a33;                 /* inactive: brown */
+    font: 500 0.98rem/1.2 var(--sans);
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+}
+#app .nav-links a.side-tab:hover { color: #2f4a34; }
+#app .nav-links a.side-tab.active { color: #2f4a34; font-weight: 600; }   /* active: dark green */
+#app .nav-links a.side-tab.active::before {    /* thin mustard marker at the sidebar edge */
+    content: '';
+    position: absolute;
+    left: -1.6rem; top: 0.55rem; bottom: 0.55rem;
+    width: 2px;
+    background: #e8b93a;
+}
+#app .nav-links a.side-tab .tab-icon { width: 18px; color: inherit; }
+#app .nav-links a.side-tab.active .tab-icon { color: #6a9a8a; }
+/* Tagline at the bottom of the sidebar: small, italic, quiet */
+#app .side .tabs-tagline {
+    margin-top: auto;
+    text-align: left;
+    padding: 0;
+    font: italic 400 0.8rem/1.4 var(--serif);
+    color: #5b4a33;
+    opacity: 0.7;
+    white-space: nowrap;            /* two lines: "Turn the wheel," and "flip a card" */
+}
+
+/* Mobile top bar: same quiet rows, a thin mustard underline for the active option */
+@media (max-width: 899px) {
+    #app .side { padding: 0.9rem 1rem 0; row-gap: 0.6rem; border-bottom: 1px solid #d8c9a3; background: #f7f1dd; }
+    #app .side-desk { border-bottom: none; padding: 0; }
+    #app .side-rolodex { --side-w: 40px; }
+    #app .side-brand .logo-text { font-size: 1.2rem; }
+    #app .side-tabs { gap: 0.25rem; }
+    #app .nav-links a.side-tab { padding: 0.55rem 0.6rem 0.6rem; font-size: 0.92rem; }
+    #app .nav-links a.side-tab.active::before { display: none; }
+    #app .nav-links a.side-tab.active { box-shadow: inset 0 -2px 0 #e8b93a; }
+}
+
+/* Desktop: the sidebar is as wide as its content, the content card takes the rest */
+@media (min-width: 900px) {
+    #app { grid-template-columns: auto minmax(0, 1fr); }
+}
+
+/* ---------- Content card ---------- */
+#app main#content { padding-top: 2.5rem; line-height: 1.7; }   /* easier to read for a long time */
+#app #page-content,
+.page-ghost {
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+#app #page-content { padding: 2.75rem 3rem; }
+#app footer { background: transparent; border-top: 1px solid #d8c9a3; padding: 1.1rem; }
+#app footer p { color: #5b4a33; font-size: 0.78rem; letter-spacing: 0.04em; opacity: 0.8; }
+
+/* Panels inside the card: same cream, thin light border, no heavy shadow */
+:is(#app, .page-ghost) :is(.search-filters, .card-preview, .detail-section, .card-image-container, .upload-preview, .spin-wheel-panel, .form-section .placeholder-section, .event-card) {
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 12px;
+    box-shadow: none;
+}
+:is(#app, .page-ghost) :is(.detail-section h3, .card-preview h3, .card-image-container h3, .form-section h2) { border-bottom-color: #d8c9a3; }
+:is(#app, .page-ghost) [style*="#f0fff4"] { background: #ffffff !important; border-color: #d8c9a3 !important; }
+
+/* Form fields: thin light borders */
+:is(#app, .page-ghost) :is(input:not([type="checkbox"]):not([type="file"]), textarea, select) {
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 8px;
+    color: #2f4a34;
+}
+:is(#app, .page-ghost) :is(input, textarea, select):focus {
+    border-color: #6a9a8a;
+    box-shadow: 0 0 0 3px rgba(106, 154, 138, 0.18);
+    outline: none;
+}
+:is(#app, .page-ghost) ::placeholder { color: #5b4a33; opacity: 0.55; }
+:is(#app, .page-ghost) input[type="checkbox"] { accent-color: #2f4a34; }
+
+/* English date fields (see date-fields.js): the browser's own text is hidden and the
+   same date is shown on top as MM/DD/YYYY */
+:is(#app, .page-ghost) .date-en { position: relative; display: block; }
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit,
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit-text,
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit-month-field,
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit-day-field,
+:is(#app, .page-ghost) .date-en > input[type="date"]::-webkit-datetime-edit-year-field {
+    color: transparent;
+    background: transparent;
+}
+:is(#app, .page-ghost) .date-en-text {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #2f4a34;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+}
+:is(#app, .page-ghost) .date-en.is-empty .date-en-text { color: #5b4a33; opacity: 0.55; }
+
+/* Buttons: dark green main, thin-outline secondary */
+:is(#app, .page-ghost) .btn {
+    border-radius: 8px;
+    font: 500 0.92rem/1.2 var(--sans);
+    letter-spacing: 0.01em;
+    padding: 0.65rem 1.2rem;
+}
+:is(#app, .page-ghost) :is(.btn-primary, .btn-success) { background: #2f4a34; color: #fffdf4; border: 1px solid #2f4a34; }
+:is(#app, .page-ghost) :is(.btn-primary, .btn-success):hover { background: #2f4a34; border-color: #2f4a34; opacity: 0.9; }
+:is(#app, .page-ghost) .btn-secondary { background: #ffffff; color: #2f4a34; border: 1px solid #2f4a34; }
+:is(#app, .page-ghost) .btn-secondary:hover { background: #f3ead3; color: #2f4a34; }
+:is(#app, .page-ghost) .btn-small { padding: 0.4rem 0.75rem; font-size: 0.84rem; }
+:is(#app, .page-ghost) .btn:disabled { opacity: 0.4; }
+:is(#app, .page-ghost) .list-field-remove { background: #ffffff; color: #5b4a33; border-color: #d8c9a3; }
+
+/* Messages */
+:is(#app, .page-ghost) .status-message { border-radius: 8px; border-left: 2px solid #6a9a8a; background: #f3ead3; color: #2f4a34; }
+:is(#app, .page-ghost) .status-warning { border-left-color: #e8b93a; color: #5b4a33; }
+:is(#app, .page-ghost) .status-error { border-left-color: #5b4a33; color: #5b4a33; }
+:is(#app, .page-ghost) [style*="#2ecc71"] { color: #6a9a8a !important; }
+
+/* Upload area and the recognizing box */
+:is(#app, .page-ghost) :is(.upload-area, .placeholder-section) { background: #ffffff; border: 1px dashed #d8c9a3; border-radius: 12px; }
+:is(#app, .page-ghost) :is(.upload-area:hover, .upload-area.dragover) { border-color: #6a9a8a; background: #f3ead3; }
+:is(#app, .page-ghost) :is(.upload-area i, .placeholder-section i, .empty-state i) { color: #6a9a8a; }
+:is(#app, .page-ghost) [style*="background: #eee"] { background: #f3ead3 !important; }
+:is(#app, .page-ghost) #ocrProgressBar { background: #6a9a8a !important; }
+:is(#app, .page-ghost) details pre { background: #f3ead3 !important; color: #2f4a34; }
+
+/* Rolodex contact cards */
+:is(#app, .page-ghost) .contact-card {
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(47, 74, 52, 0.05);
+}
+:is(#app, .page-ghost) :is(.contact-card::before, .contact-card::after) { background: #f7f1dd; border-color: #d8c9a3; }
+:is(#app, .page-ghost) .contact-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(47, 74, 52, 0.08); }
+:is(#app, .page-ghost) .contact-name { font-family: var(--serif); font-weight: 500; color: #2f4a34; }
+:is(#app, .page-ghost) .contact-header { border-bottom: 1px solid #d8c9a3; }
+:is(#app, .page-ghost) :is(.contact-link, .map-link, .detail-value a, a) { color: #2f4a34; }
+:is(#app, .page-ghost) :is(.contact-link, .map-link) i { color: #6a9a8a; }
+:is(#app, .page-ghost) .back-button { color: #5b4a33; }
+:is(#app, .page-ghost) .back-button:hover { color: #2f4a34; }
+:is(#app, .page-ghost) .date-display { background: #f3ead3; color: #2f4a34; }
+
+/* Priority labels, within the palette: High dark green, Medium mustard, Low light */
+:is(#app, .page-ghost) .priority-badge {
+    border-radius: 999px;
+    padding: 0.16rem 0.6rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+:is(#app, .page-ghost) .priority-high { background: #7a2e28; color: #ffffff; }   /* deep muted red */
+:is(#app, .page-ghost) .priority-medium { background: #c99a1f; color: #ffffff; } /* deep mustard */
+:is(#app, .page-ghost) .priority-low { background: #6a9a8a; color: #ffffff; }    /* muted teal */
+:is(#app, .page-ghost) .status-indicator { background: #f3ead3; color: #5b4a33; }
+:is(#app, .page-ghost) .status-indicator.needs-followup { background: #f3ead3; color: #5b4a33; }
+:is(#app, .page-ghost) .status-indicator.needs-followup i { color: #e8b93a; }
+:is(#app, .page-ghost) .status-indicator.needs-reminder { background: #f3ead3; color: #2f4a34; }
+:is(#app, .page-ghost) .status-indicator.needs-reminder i { color: #6a9a8a; }
+
+/* Follow-up table */
+:is(#app, .page-ghost) .contacts-table { background: #ffffff; border: 1px solid #d8c9a3; border-radius: 12px; box-shadow: none; }
+:is(#app, .page-ghost) .contacts-table th {
+    background: #ffffff;
+    color: #5b4a33;
+    font: 600 0.7rem/1.3 var(--sans);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    border-bottom: 1px solid #d8c9a3;
+}
+:is(#app, .page-ghost) .contacts-table td { border-bottom: 1px solid #d8c9a3; color: #2f4a34; }
+:is(#app, .page-ghost) .contacts-table tbody tr:hover td { background: #f3ead3; }
+:is(#app, .page-ghost) .contacts-table tbody tr.over-90-days { background: #ffffff; border-left-color: #e8b93a; }
+:is(#app, .page-ghost) .priority-group-row th {
+    background: #f3ead3 !important;
+    color: #2f4a34 !important;
+    font: 500 0.92rem/1.3 var(--serif) !important;
+    letter-spacing: 0.01em;
+}
+:is(#app, .page-ghost) .over-90-flag { background: #e8b93a; color: #2f4a34; border-radius: 999px; font-weight: 600; letter-spacing: 0.03em; }
+:is(#app, .page-ghost) .over-90-flag i { color: #2f4a34; }
+:is(#app, .page-ghost) .days-number { color: #2f4a34; }
+:is(#app, .page-ghost) :is(.days-number.over-90, .over-90-warning) { color: #5b4a33; }
+:is(#app, .page-ghost) .spin-card { background: #ffffff; border-color: #d8c9a3; box-shadow: none; }
+:is(#app, .page-ghost) .spin-stopped .spin-card { border-color: #6a9a8a; box-shadow: 0 0 0 3px rgba(106, 154, 138, 0.18); }
+:is(#app, .page-ghost) .spin-card-name { font-weight: 500; color: #2f4a34; }
+:is(#app, .page-ghost) #spinWheelBtn .lang-label { display: none; }
+
+/* Leftovers from the base stylesheet, brought onto the palette */
+:is(#app, .page-ghost) .placeholder-section :is(p, strong, h2, h3) { color: #5b4a33; }
+:is(#app, .page-ghost) .placeholder-section :is(h2, h3) { color: #2f4a34; }
+:is(#app, .page-ghost) input[type="checkbox"] { background: transparent; color: #2f4a34; }
+:is(#app, .page-ghost) [style*="#eee"] { border-color: #d8c9a3 !important; }
+:is(#app, .page-ghost) .table-summary { background: transparent; border-top: 1px solid #d8c9a3; }
+
+/* ---------- Scan loading: a line-drawn Rolodex flipping its cards (rolodex-loader.js) ----------
+   Thin dark green and brown lines on cream. The cards turn around the horizontal axle:
+   the front card tips up and over to the back, the next one swings up from below.
+   Sizes are in em, where 1em is 1/120 of the drawing's width. */
+:is(#app, .page-ghost) .rolodex-loader {
+    --w: 44px;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--w);
+    aspect-ratio: 120 / 100;
+    font-size: calc(var(--w) / 120);
+    line-height: 0;
+    vertical-align: middle;
+}
+:is(#app, .page-ghost) .rolodex-loader.big { --w: 150px; margin: 0 auto 0.75rem; display: block; }
+:is(#app, .page-ghost) .rolodex-loader :is(.rl-lines, .rl-knobs) {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    overflow: visible;
+}
+:is(#app, .page-ghost) .rolodex-loader .rl-knobs { z-index: 3; }
+:is(#app, .page-ghost) .rolodex-loader .rl-drum {
+    position: absolute; inset: 0;
+    z-index: 2;
+    perspective: 190em;
+    perspective-origin: 50% 25%;
+    transform-style: preserve-3d;
+}
+:is(#app, .page-ghost) .rolodex-loader .rl-card {
+    position: absolute;
+    left: 32em; top: 22em;
+    width: 56em; height: 24em;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: max(1px, 1.3em) solid #2f4a34;
+    border-radius: 3em;
+    transform-origin: 50% 100%;          /* hinged on the axle */
+    transform: rotateX(var(--a, 0deg));
+    animation: rl-flip 2.4s linear infinite;
+}
+:is(#app, .page-ghost) .rolodex-loader .rl-card.rl-still { animation: none; }
+:is(#app, .page-ghost) .rolodex-loader .rl-slot {
+    position: absolute;
+    bottom: 2.5em;
+    width: 4em; height: 8em;
+    box-sizing: border-box;
+    border: max(1px, 1.1em) solid #5b4a33;
+    border-radius: 2em;
+}
+:is(#app, .page-ghost) .rolodex-loader .rl-slot:nth-child(1) { left: calc(50% - 7em); }
+:is(#app, .page-ghost) .rolodex-loader .rl-slot:nth-child(2) { left: calc(50% + 3em); }
+:is(#app, .page-ghost) .rolodex-loader .rl-line {
+    position: absolute;
+    left: 6em;
+    height: 0;
+    border-top: max(1px, 1em) solid #5b4a33;
+}
+:is(#app, .page-ghost) .rolodex-loader .rl-line:nth-child(3) { top: 4.5em; width: 22em; }
+:is(#app, .page-ghost) .rolodex-loader .rl-line:nth-child(4) { top: 9em; width: 15em; }
+@keyframes rl-flip {
+    0%   { transform: rotateX(-178deg); opacity: 0; }
+    8%   { opacity: 1; }
+    60%  { transform: rotateX(-158deg); animation-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1); }  /* waits in the stack below */
+    75%  { transform: rotateX(-3deg); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }     /* swings up to the front */
+    91%  { transform: rotateX(30deg); opacity: 1; }                                                     /* tips over to the back */
+    100% { transform: rotateX(36deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :is(#app, .page-ghost) .rolodex-loader .rl-card { animation-duration: 7s; }
+}
+
+/* ---------- Contact detail: the three bottom buttons are equal ----------
+   Record Follow-up, Edit Contact and Delete: same size, cream background, thin dark
+   green border, dark green text, in one row with equal spacing (they wrap to a second
+   row, still equal, only when the column is too narrow for three). */
+:is(#app, .page-ghost) .contact-detail > div > .action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+}
+:is(#app, .page-ghost) .contact-detail > div > .action-buttons > .btn,
+:is(#app, .page-ghost) .contact-detail > div > .action-buttons > .btn:hover {
+    width: 100%;
+    justify-content: center;
+    padding: 0.65rem 0.8rem;
+    font: 500 0.9rem/1.2 var(--sans);
+    background: #ffffff;
+    color: #2f4a34;
+    border: 1px solid #2f4a34;
+    opacity: 1;
+    white-space: nowrap;
+}
+:is(#app, .page-ghost) .contact-detail > div > .action-buttons > .btn:hover { background: #f3ead3; }
+/* The three icons differ, so they are left out to keep the buttons identical (and the row fits) */
+:is(#app, .page-ghost) .contact-detail > div > .action-buttons > .btn > i { display: none; }
+
+/* ---------- Contacts: people with or without a business card ----------
+   Connected (phone, email or LinkedIn): the normal solid card.
+   Want to Connect: a dashed card and a small "Want to Connect" tag. */
+:is(#app, .page-ghost) .contact-card.is-not-connected {
+    border: 1.5px dashed rgba(91, 74, 51, 0.55);
+    box-shadow: none;
+}
+:is(#app, .page-ghost) .contact-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+}
+:is(#app, .page-ghost) :is(.connection-tag, .connection-status) {
+    display: inline-block;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    font: 600 0.68rem/1.2 var(--sans);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    background: #f3ead3;
+    color: #5b4a33;
+    border: 1px solid #d8c9a3;
+}
+:is(#app, .page-ghost) .connection-status { color: #2f4a34; border-color: #6a9a8a; }
+:is(#app, .page-ghost) .contact-connection {
+    margin-top: 0.3rem;
+    font: italic 400 0.92rem/1.4 var(--serif);
+    color: #5b4a33;
+}
+:is(#app, .page-ghost) .add-person-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    margin: 0 0 1.75rem;
+}
+:is(#app, .page-ghost) .form-subhead {
+    margin: 2rem 0 0.6rem;
+    padding-bottom: 0.5rem;
+    font-size: 1.1rem;
+    border-bottom: 1px solid #d8c9a3;
+}
+:is(#app, .page-ghost) .connection-preview { display: inline-block; margin-left: 0.4rem; }
+
+/* Sidebar: Connected / Want to Connect under Contacts, shown while Contacts is open.
+   A tiny card outline marks each group: solid for Connected, dashed for Want to Connect. */
+#app .side-subtabs {
+    list-style: none;
+    margin: 0 0 0.35rem;
+    padding: 0 0 0 0.95rem;
+    display: flex;
+    flex-direction: column;
+}
+/* On other pages the sub-items are still in the sidebar but invisible and take no height,
+   so the sidebar keeps the same width (wide enough for "Want to Connect") on every page */
+#app .side-subtabs.is-sizer { visibility: hidden; height: 0; margin: 0; overflow: hidden; }
+#app .nav-links a.side-subtab,
+#app .nav-links a.side-subtab:hover {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    align-items: flex-start;
+    padding: 0.32rem 0;
+    background: none;
+    border: none;
+    border-radius: 0;
+    color: #5b4a33;
+    font: 500 0.84rem/1.25 var(--sans);
+    white-space: nowrap;
+}
+#app .nav-links a.side-subtab:hover { color: #2f4a34; }
+#app .nav-links a.side-subtab.active { color: #2f4a34; font-weight: 600; }
+/* Each label is as wide as its bold (active) version, so selecting it never widens the sidebar */
+#app .side-subtab-label { display: inline-grid; }
+#app .side-subtab-label::after {
+    content: attr(data-label);
+    font-weight: 600;
+    visibility: hidden;
+    height: 0;
+    overflow: hidden;
+}
+#app .nav-links a.side-subtab::before {
+    content: '';
+    flex: none;
+    width: 10px; height: 7px;
+    margin-top: 0.3em;
+    border-radius: 2px;
+    border: 1.2px solid #2f4a34;
+}
+#app .nav-links a.side-subtab[data-group="not-connected"]::before { border: 1.2px dashed #5b4a33; }
+#app .nav-links a.side-subtab.active::before { background: #e8b93a; }
+@media (max-width: 899px) {
+    #app .side-tabs > li { display: flex; align-items: flex-end; }
+    #app .side-subtabs { flex-direction: row; padding: 0; margin: 0; gap: 0.2rem; }
+    #app .side-subtabs.is-sizer { display: none; }
+    #app .nav-links a.side-subtab { padding: 0.55rem 0.5rem 0.6rem; font-size: 0.85rem; white-space: nowrap; align-items: center; }
+    #app .nav-links a.side-subtab::before { margin-top: 0; }
+}
+
+/* ---------- Contacts: quick capture (one sentence fills in Add a Person) ---------- */
+:is(#app, .page-ghost) .quick-capture { margin: -0.75rem 0 2rem; }
+:is(#app, .page-ghost) .quick-capture textarea { min-height: 5.5rem; font-size: 1rem; line-height: 1.5; }
+:is(#app, .page-ghost) .quick-capture-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+    margin-top: 0.75rem;
+}
+:is(#app, .page-ghost) .quick-capture-actions .helper-text { flex: 1 1 16rem; margin: 0; }
+:is(#app, .page-ghost) .quick-capture-source {
+    margin: 0 0 1.75rem;
+    padding: 0.9rem 1.1rem;
+    background: #f3ead3;
+    border-left: 2px solid #e8b93a;
+    border-radius: 8px;
+}
+:is(#app, .page-ghost) .quick-capture-quote { margin-top: 0.35rem; font: italic 400 1rem/1.5 var(--serif); color: #2f4a34; }
+
+/* ---------- Contacts: the one "Add a person" block (click, type, save) ---------- */
+:is(#app, .page-ghost) .quick-note-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    margin: 0 0 2rem;
+    padding: 1.1rem 1.3rem;
+    text-align: left;
+    cursor: pointer;
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 12px;
+    color: #2f4a34;
+    font: 400 0.95rem/1.4 var(--sans);
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+:is(#app, .page-ghost) .quick-note-block:hover,
+:is(#app, .page-ghost) .quick-note-block:focus-visible { border-color: #6a9a8a; background: #f3ead3; outline: none; }
+:is(#app, .page-ghost) .quick-note-block > i { color: #6a9a8a; font-size: 1.1rem; }
+:is(#app, .page-ghost) .quick-note-block strong { display: block; font: 500 1.1rem/1.3 var(--serif); color: #2f4a34; }
+:is(#app, .page-ghost) .quick-note-block .helper-text { display: block; margin-top: 0.15rem; }
+:is(#app, .page-ghost) .quick-note-open { margin: 0 0 2rem; }
+:is(#app, .page-ghost) .quick-note-open textarea { min-height: 9rem; font-size: 1rem; line-height: 1.5; }
+:is(#app, .page-ghost) .quick-note-open .action-buttons { margin-top: 0.75rem; padding-top: 0; border-top: none; }
+/* Priority choice for a Want to Connect person (Add a person block and its detail view) */
+:is(#app, .page-ghost) .quick-note-priority select { width: auto; min-width: 10rem; }
+/* ---------- Contact detail: information takes most of the width, the card is a small thumbnail ---------- */
+:is(#app, .page-ghost) .contact-detail { grid-template-columns: minmax(0, 1fr) 200px; gap: 1.75rem; align-items: start; }
+:is(#app, .page-ghost) .card-thumb-box { padding: 0.9rem; text-align: left; }
+:is(#app, .page-ghost) .card-thumb-box h3 { font-size: 0.95rem; margin-bottom: 0.7rem; padding-bottom: 0.4rem; }
+:is(#app, .page-ghost) .card-thumb-box .helper-text { margin: 0.5rem 0 0; font-size: 0.8rem; }
+:is(#app, .page-ghost) .card-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid #d8c9a3;
+    border-radius: 8px;
+    background: #ffffff;
+    cursor: zoom-in;
+    overflow: hidden;
+}
+:is(#app, .page-ghost) .card-thumb:hover,
+:is(#app, .page-ghost) .card-thumb:focus-visible { border-color: #6a9a8a; outline: none; }
+:is(#app, .page-ghost) .card-thumb .card-image-preview {
+    display: block;
+    width: 100%;
+    max-height: 140px;
+    object-fit: contain;
+    border-radius: 0;
+    box-shadow: none;
+}
+/* Narrow screens: the thumbnail sits at the top, above the information */
+@media (max-width: 768px) {
+    :is(#app, .page-ghost) .contact-detail { grid-template-columns: minmax(0, 1fr); }
+    :is(#app, .page-ghost) .card-thumb-box { order: -1; width: 200px; }
+}
+/* Full card image, shown over the page after clicking the thumbnail */
+.card-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4vh 4vw;
+    background: rgba(47, 74, 52, 0.72);
+    cursor: zoom-out;
+}
+.card-lightbox img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 12px 40px rgba(47, 74, 52, 0.35);
+}
+.card-lightbox-close {
+    position: absolute;
+    top: 1rem; right: 1.25rem;
+    padding: 0.45rem 0.9rem;
+    font: 500 0.9rem/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #2f4a34;
+    background: #fffdf4;
+    border: 1px solid #d8c9a3;
+    border-radius: 8px;
+    cursor: pointer;
+}
+/* ---------- Contact detail (full view): top as version C, bottom as version B ---------- */
+:is(#app, .page-ghost) .contact-detail.dv-page { display: block; }
+:is(#app, .page-ghost) .detail-top { padding: 0.5rem 0 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid #d8c9a3; }
+:is(#app, .page-ghost) .dv-name {
+    margin: 0;
+    font: 500 2.4rem/1.15 var(--serif);
+    color: #2f4a34;
+}
+:is(#app, .page-ghost) .dv-company { margin: 0.35rem 0 0; font-size: 1.05rem; color: #5b4a33; }
+:is(#app, .page-ghost) .dv-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 1rem 0 1.4rem; }
+/* Priority: the colored badge itself is the menu for changing it */
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: auto;
+    margin: 0;
+    padding: 0.3rem 1.7rem 0.3rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font: 600 0.72rem/1.2 var(--sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
+    cursor: pointer;
+    background-repeat: no-repeat;
+    background-position: right 0.6rem center;
+    background-size: 0.55rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ffffff' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select.priority-high { background-color: #7a2e28; }
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select.priority-medium { background-color: #c99a1f; }
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select.priority-low { background-color: #6a9a8a; }
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select.priority-none {
+    background-color: #ffffff;
+    border-color: #d8c9a3;
+    color: #5b4a33;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b4a33' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select option { color: #2f4a34; background: #ffffff; text-transform: none; }
+:is(#app, .page-ghost) .dv-badges select.priority-badge-select:focus-visible { outline: 2px solid #e8b93a; outline-offset: 2px; }
+/* The small card link */
+:is(#app, .page-ghost) .dv-card-link {
+    padding: 0;
+    border: none;
+    background: none;
+    font: 500 0.85rem/1.2 var(--sans);
+    color: #6a9a8a;
+    cursor: zoom-in;
+}
+:is(#app, .page-ghost) button.dv-card-link:hover,
+:is(#app, .page-ghost) button.dv-card-link:focus-visible { color: #2f4a34; text-decoration: underline; outline: none; }
+:is(#app, .page-ghost) .dv-card-link.is-empty { color: #5b4a33; opacity: 0.7; cursor: default; }
+/* Phone, Email, LinkedIn: one line each, small label on the left */
+:is(#app, .page-ghost) .dv-lines { display: grid; gap: 0; max-width: 46rem; }
+:is(#app, .page-ghost) .dv-line {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f3ead3;
+}
+:is(#app, .page-ghost) .dv-line:last-child { border-bottom: none; }
+:is(#app, .page-ghost) .dv-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #5b4a33; }
+:is(#app, .page-ghost) .dv-value { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; color: #2f4a34; font-size: 1rem; overflow-wrap: anywhere; }
+/* Empty fields */
+:is(#app, .page-ghost) .not-provided { color: #5b4a33; opacity: 0.65; font-style: italic; font-weight: 400; }
+/* Meeting and Follow-up side by side; short facts side by side inside each box */
+:is(#app, .page-ghost) .dv-boxes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-bottom: 1.25rem; }
+:is(#app, .page-ghost) .dv-boxes .detail-section { margin-bottom: 0; }
+:is(#app, .page-ghost) .dv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1.25rem; }
+:is(#app, .page-ghost) .dv-grid .dv-wide { grid-column: 1 / -1; }
+@media (max-width: 768px) {
+    :is(#app, .page-ghost) .dv-boxes { grid-template-columns: minmax(0, 1fr); }
+}
+/* Status: the original Needs follow-up / Needs reminder labels, each one a switch */
+:is(#app, .page-ghost) .dv-status { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+:is(#app, .page-ghost) .status-toggle { position: relative; display: inline-flex; cursor: pointer; }
+:is(#app, .page-ghost) .status-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+:is(#app, .page-ghost) .status-toggle .status-indicator { margin: 0; padding: 0.3rem 0.6rem; border: 1px solid transparent; }
+:is(#app, .page-ghost) .status-toggle .status-indicator.is-off { background: #ffffff; border: 1px dashed #d8c9a3; opacity: 0.7; }
+:is(#app, .page-ghost) .status-toggle input:focus-visible + .status-indicator { outline: 2px solid #e8b93a; outline-offset: 2px; }
+/* ---------- Follow-up: To Follow Up (main, full width) and a small Over 90 days line at the bottom ---------- */
+:is(#app, .page-ghost) .fu-main h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1.25rem; font-size: 1.5rem; }
+:is(#app, .page-ghost) .fu-count {
+    font: 600 0.8rem/1 var(--sans);
+    color: #5b4a33;
+    background: #f3ead3;
+    border: 1px solid #d8c9a3;
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+}
+:is(#app, .page-ghost) .fu-cards { display: flex; flex-direction: column; gap: 1rem; }
+:is(#app, .page-ghost) .fu-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding: 1.4rem 1.6rem;
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(47, 74, 52, 0.05);
+    cursor: pointer;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+:is(#app, .page-ghost) .fu-card:hover { border-color: #6a9a8a; box-shadow: 0 8px 22px rgba(47, 74, 52, 0.08); }
+:is(#app, .page-ghost) .fu-card-name { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+:is(#app, .page-ghost) .fu-card-name h3 { margin: 0; font: 500 1.45rem/1.25 var(--serif); color: #2f4a34; }
+:is(#app, .page-ghost) .fu-card-company { margin-top: 0.2rem; font-size: 1.02rem; color: #2f4a34; }
+:is(#app, .page-ghost) .fu-card-last { margin-top: 0.55rem; color: #5b4a33; font-size: 0.95rem; }
+:is(#app, .page-ghost) .fu-label { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 0.4rem; }
+:is(#app, .page-ghost) .fu-date { margin-left: 0.4rem; font-size: 0.82rem; }
+:is(#app, .page-ghost) .fu-muted { opacity: 0.65; font-style: italic; }
+:is(#app, .page-ghost) .fu-record { grid-column: 1 / -1; margin-top: 0.75rem; cursor: default; }
+:is(#app, .page-ghost) .fu-empty { padding: 1.25rem 0; }
+@media (max-width: 640px) {
+    :is(#app, .page-ghost) .fu-card { grid-template-columns: minmax(0, 1fr); }
+}
+/* Over 90 days: small, muted, below a line at the very bottom */
+:is(#app, .page-ghost) .fu-over90 {
+    margin-top: 2.5rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid #d8c9a3;
+    font-size: 0.82rem;
+    color: #5b4a33;
+}
+/* The one line: 16 px at 90%, with a bold dark green Show / Hide */
+:is(#app, .page-ghost) .fu-over90-line { margin: 0; font-size: 1rem; opacity: 0.9; }
+:is(#app, .page-ghost) .fu-over90-line .fu-over90-toggle { font-weight: 700; color: #2f4a34; }
+/* The list it opens stays as it was: 13 px at 75% */
+:is(#app, .page-ghost) .fu-over90-list { opacity: 0.75; }
+:is(#app, .page-ghost) .fu-over90-toggle {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: #5b4a33;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+:is(#app, .page-ghost) .fu-over90-toggle:hover,
+:is(#app, .page-ghost) .fu-over90-toggle:focus-visible { color: #2f4a34; outline: none; }
+:is(#app, .page-ghost) .fu-over90-list { list-style: none; margin: 0.6rem 0 0; padding: 0; }
+:is(#app, .page-ghost) .fu-over90-item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9rem;
+    padding: 0.3rem 0;
+    cursor: pointer;
+}
+:is(#app, .page-ghost) .fu-over90-item:hover .fu-over90-name,
+:is(#app, .page-ghost) .fu-over90-item:focus-visible .fu-over90-name { text-decoration: underline; }
+:is(#app, .page-ghost) .fu-over90-item:focus-visible { outline: none; }
+:is(#app, .page-ghost) .fu-over90-name { color: #2f4a34; }
+/* ---------- Events: one event, with one line about the people met there ---------- */
+:is(#app, .page-ghost) .event-card[data-event-id] { cursor: pointer; }
+:is(#app, .page-ghost) .event-card[data-event-id]:focus-visible { outline: 2px solid #e8b93a; outline-offset: 2px; }
+:is(#app, .page-ghost) .event-detail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+@media (max-width: 640px) { :is(#app, .page-ghost) .event-detail { grid-template-columns: minmax(0, 1fr); } }
+:is(#app, .page-ghost) .event-people-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font: 500 1rem/1.5 var(--sans);
+    color: #2f4a34;
+    text-align: left;
+}
+:is(#app, .page-ghost) button.event-people-line { cursor: pointer; text-decoration: underline; text-decoration-color: #d8c9a3; text-underline-offset: 4px; }
+:is(#app, .page-ghost) button.event-people-line:hover,
+:is(#app, .page-ghost) button.event-people-line:focus-visible { text-decoration-color: #6a9a8a; outline: none; }
+:is(#app, .page-ghost) button.event-people-line i { font-size: 0.8em; color: #6a9a8a; }
+:is(#app, .page-ghost) .event-people-line.is-empty { color: #5b4a33; opacity: 0.75; }
+/* Meeting Date hint under the date (Scan and Add a person) */
+:is(#app, .page-ghost) .meeting-date-hint:empty { display: none; }
+:is(#app, .page-ghost) .meeting-date-hint { margin-top: 0.35rem; font-size: 0.82rem; color: #5b4a33; }
+:is(#app, .page-ghost) .quick-note-meeting { margin-bottom: 0.25rem; }
+/* ---------- Events list (version A): small title with Create Event on the right ---------- */
+:is(#app, .page-ghost) .events-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+:is(#app, .page-ghost) .events-head h1 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 2.1rem;              /* the original page title size, about 34 px */
+    line-height: 1.2;
+    white-space: nowrap;
+}
+:is(#app, .page-ghost) .events-head h1 i { font-size: 0.7em; color: #6a9a8a; }
+:is(#app, .page-ghost) .events-head .btn { white-space: nowrap; }
+:is(#app, .page-ghost) .events-create { margin-bottom: 1.5rem; }
+:is(#app, .page-ghost) .event-card-people { margin: 0.6rem 0 0; font-size: 0.9rem; color: #5b4a33; }
+/* ---------- Scan review: card fields first, the rest in "More", Save always visible ---------- */
+:is(#app, .page-ghost) .scan-more {
+    margin-top: 1.25rem;
+    border: 1px solid #d8c9a3;
+    border-radius: 10px;
+    padding: 0.2rem 1rem;
+    background: #ffffff;
+}
+:is(#app, .page-ghost) .scan-more > summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    font: 500 1rem/1.4 var(--sans);
+    color: #2f4a34;
+}
+:is(#app, .page-ghost) .scan-more > summary .helper-text { margin-left: 0.5rem; font-size: 0.85rem; }
+:is(#app, .page-ghost) .scan-more[open] > summary { border-bottom: 1px solid #d8c9a3; margin-bottom: 1rem; }
+:is(#app, .page-ghost) .scan-save-bar .button-group { margin: 0; }
+:is(#app, .page-ghost) .scan-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 1.25rem -1.5rem -1.25rem;
+    padding: 0.9rem 1.5rem;
+    background: #ffffff;
+    border-top: 1px solid #d8c9a3;
+    border-radius: 0 0 12px 12px;
+}
+/* Contact already exists: one short line that scrolls with the page (not fixed) */
+:is(#app, .page-ghost) .scan-save-bar.has-duplicate { position: static; background: #f3ead3; border-top-color: #e8b93a; }
+:is(#app, .page-ghost) .scan-save-bar .button-group { align-items: center; flex-wrap: wrap; }
+:is(#app, .page-ghost) .scan-save-bar .dup-line { margin-right: auto; font-weight: 600; color: #2f4a34; white-space: nowrap; }
+:is(#app, .page-ghost) .scan-save-bar .dup-line i { color: #e8b93a; margin-right: 0.35rem; }
+:is(#app, .page-ghost) .scan-save-bar .dup-actions { display: inline-flex; gap: 0.5rem; }
+/* While the warning shows, Back to Upload steps aside so everything fits on one line (Cancel brings it back) */
+:is(#app, .page-ghost) .scan-save-bar.has-duplicate #backBtn { display: none; }
+:is(#app, .page-ghost) .scan-save-bar.has-duplicate .button-group { padding-top: 0; border-top: none; }
+/* ---------- Scan: small subtitle with no line under it, and a small reminder after recognition ---------- */
+:is(#app, .page-ghost) .page-header.scan-header { border-bottom: none; padding-bottom: 0; margin-bottom: 1.5rem; }
+:is(#app, .page-ghost) .page-header.scan-header p { margin-top: 0.35rem; font-size: 0.88rem; opacity: 0.8; }
+:is(#app, .page-ghost) .scan-reminder { margin: 0 0 1rem; font-size: 0.85rem; color: #5b4a33; opacity: 0.85; }
+:is(#app, .page-ghost) .scan-reminder i { color: #6a9a8a; margin-right: 0.3rem; }
+/* ---------- Connected / Want to Connect: one search row, other filters behind "Filters" ---------- */
+:is(#app, .page-ghost) .search-filters.list-search { padding: 0.9rem 1rem; margin-bottom: 0.9rem; }
+:is(#app, .page-ghost) .list-search-row { display: flex; gap: 0.75rem; align-items: center; }
+:is(#app, .page-ghost) .list-search-row #searchInput { flex: 1; min-width: 0; margin: 0; }
+:is(#app, .page-ghost) .list-search-row .btn { white-space: nowrap; }
+:is(#app, .page-ghost) .list-filters { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #d8c9a3; }
+:is(#app, .page-ghost) .list-count { margin: 0 0 0.6rem; }
+/* Search row (Connected and Want to Connect): wide input (about 85%), compact Filters button (about 15%) */
+:is(#app, .page-ghost) .search-filters.list-search { padding: 0.55rem 0.6rem; }
+:is(#app, .page-ghost) .list-search-row { display: grid; grid-template-columns: minmax(0, 1fr) 15%; gap: 0.5rem; }
+:is(#app, .page-ghost) .list-search-row #searchInput {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #2f4a34;
+}
+:is(#app, .page-ghost) .list-search-row #searchInput::placeholder { color: #5b4a33; opacity: 0.6; }
+:is(#app, .page-ghost) .list-search-row #toggleFiltersBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.55rem 0.5rem;
+    font-size: 0.88rem;
+    gap: 0.35rem;
+}
+/* ---------- Scan review form: small muted labels, larger dark green values ---------- */
+:is(#app, .page-ghost) .scan-fields label:not(.scan-check) {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #5b4a33;
+    opacity: 0.8;
+}
+:is(#app, .page-ghost) .scan-fields :is(input:not([type="checkbox"]), select, textarea) {
+    font-size: 16px;
+    font-weight: 400;
+    color: #2f4a34;
+}
+/* Checkbox rows: their text is the choice itself, shown like a value */
+:is(#app, .page-ghost) .scan-fields label.scan-check { font-size: 16px; font-weight: 400; color: #2f4a34; }
+/* ---------- Contact cards: badges side by side, a one-line preview of the typed text ---------- */
+:is(#app, .page-ghost) .contact-card .contact-badges { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+:is(#app, .page-ghost) .contact-note-preview {
+    margin-top: 0.35rem;
+    font-size: 0.95rem;
+    color: #5b4a33;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 52rem;
+}
+/* A card with only a name and a note: no divider line or blank area under it */
+:is(#app, .page-ghost) .contact-card.is-compact .contact-header { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+/* Dates are normal text ("Nov 21, 2026"), not grey code-style chips */
+:is(#app, .page-ghost) .date-display {
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    font: inherit;
+    color: inherit;
+}
+/* Record Follow-up inside the Follow-up box on the contact detail page */
+:is(#app, .page-ghost) .dv-box-action { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid #f3ead3; }
+/* Event page: Rename next to the title */
+:is(#app, .page-ghost) .event-title-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+:is(#app, .page-ghost) .event-title-row h1 { margin: 0; }
+:is(#app, .page-ghost) .rename-event-form { display: flex; gap: 0.5rem; align-items: center; flex: 1; }
+:is(#app, .page-ghost) .rename-event-form input { flex: 1; min-width: 0; font-size: 1.1rem; }
+/* Active filters as small chips under the search box (Contacts lists) */
+:is(#app, .page-ghost) .filter-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+:is(#app, .page-ghost) .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: #f3ead3;
+    border: 1px solid #d8c9a3;
+    font: 500 0.85rem/1.3 var(--sans);
+    color: #2f4a34;
+}
+:is(#app, .page-ghost) .filter-chip-remove {
+    border: none;
+    background: none;
+    padding: 0 0.35rem;
+    font-size: 1rem;
+    line-height: 1;
+    color: #5b4a33;
+    cursor: pointer;
+}
+:is(#app, .page-ghost) .filter-chip-remove:hover,
+:is(#app, .page-ghost) .filter-chip-remove:focus-visible { color: #2f4a34; outline: none; }
+/* While "This contact already exists" shows, only Merge and Cancel are offered (Cancel brings Save Contact back) */
+:is(#app, .page-ghost) .scan-save-bar.has-duplicate #saveBtn { display: none; }
+/* Delete dialog on the contact detail page: centred, over a dimmed page
+   (it is added to the page body, outside #app, so it is styled on its own) */
+.delete-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: rgba(47, 74, 52, 0.45);
+}
+.delete-dialog {
+    width: min(26rem, 100%);
+    padding: 1.4rem 1.5rem 1.2rem;
+    background: #ffffff;
+    border: 1px solid #d8c9a3;
+    border-top: 3px solid #7a2e28;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(47, 74, 52, 0.25);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    color: #5b4a33;
+}
+.delete-dialog-text { margin: 0; font-size: 1.05rem; font-weight: 600; color: #2f4a34; }
+.delete-dialog-text i { color: #7a2e28; margin-right: 0.4rem; }
+.delete-dialog-sub { margin: 0.35rem 0 1.2rem; font-size: 0.92rem; }
+.delete-dialog-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.delete-dialog-btn {
+    padding: 0.55rem 1rem;
+    border-radius: 8px;
+    font: 500 0.95rem/1.2 inherit;
+    font-family: inherit;
+    cursor: pointer;
+}
+.delete-dialog-btn.is-cancel { background: #ffffff; color: #2f4a34; border: 1px solid #2f4a34; }
+.delete-dialog-btn.is-cancel:hover { background: #f3ead3; }
+.delete-dialog-btn.is-yes { background: #7a2e28; color: #ffffff; border: 1px solid #7a2e28; }
+.delete-dialog-btn.is-yes:hover { background: #5b4a33; border-color: #5b4a33; }
+.delete-dialog-btn:focus-visible { outline: 2px solid #e8b93a; outline-offset: 2px; }
+/* Scan: note before the first recognition */
+:is(#app, .page-ghost) .first-scan-note {
+    margin: 0.9rem 0 0;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.9rem;
+    color: #2f4a34;
+    background: #f3ead3;
+    border-left: 3px solid #e8b93a;
+    border-radius: 8px;
+}
+:is(#app, .page-ghost) .first-scan-note i { color: #c99a1f; margin-right: 0.35rem; }
+:is(#app, .page-ghost) .placeholder-section .first-scan-note { display: inline-block; text-align: left; }
+/* Follow-up: Reminders (people with Needs reminder on), between To Follow Up and Over 90 days */
+:is(#app, .page-ghost) .fu-reminders { margin-top: 2rem; }
+:is(#app, .page-ghost) .fu-reminders h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; font-size: 1.25rem; }
+:is(#app, .page-ghost) .fu-reminder-list { list-style: none; margin: 0; padding: 0; border: 1px solid #d8c9a3; border-radius: 12px; background: #ffffff; }
+:is(#app, .page-ghost) .fu-reminder-item {
+    display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline;
+    padding: 0.7rem 1rem;
+    border-top: 1px solid #f3ead3;
+    cursor: pointer;
+}
+:is(#app, .page-ghost) .fu-reminder-item:first-child { border-top: none; }
+:is(#app, .page-ghost) .fu-reminder-item:hover .fu-reminder-name,
+:is(#app, .page-ghost) .fu-reminder-item:focus-visible .fu-reminder-name { text-decoration: underline; }
+:is(#app, .page-ghost) .fu-reminder-item:focus-visible { outline: none; }
+:is(#app, .page-ghost) .fu-reminder-name { font: 500 1.02rem/1.3 var(--serif); color: #2f4a34; }
