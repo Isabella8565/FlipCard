@@ -1,9 +1,12 @@
 // Event storage: events the user creates (name, place, start/end dates)
 const STORAGE_KEY = 'business-card-events';
 
-// Invented demo event, shown until the user has saved events of their own
+import { daysAgo } from './demo-dates.js';
+// Invented demo event, shown until the user has saved events of their own. A 3-day event
+// that ended 6 days before the app was first opened, so Elena Marsh's meeting (7 days ago)
+// falls on its middle day.
 const DEMO_EVENTS = [
-    { id: 'demo-event-1', name: 'Northbridge Lab Expo 2025', place: 'Harbor Hall, Rotterdam', startDate: '2025-11-12', endDate: '2025-11-14', createdAt: '2025-11-01T00:00:00.000Z' }
+    { id: 'demo-event-1', name: 'Northbridge Lab Expo', place: 'Harbor Hall, Rotterdam', startDate: daysAgo(8), endDate: daysAgo(6), createdAt: new Date().toISOString() }
 ];
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEMO_EVENTS.map(e => ({ ...e }));
 

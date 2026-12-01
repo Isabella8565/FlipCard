@@ -1,4 +1,5 @@
 // Contact data storage and management
+import { daysAgo } from './demo-dates.js';
 
 // Sample demo contacts (invented cards as per requirements)
 const DEMO_CONTACTS = [
@@ -10,13 +11,13 @@ const DEMO_CONTACTS = [
         phone: '+1 (555) 123-4567',
         email: 'sarah.johnson@pharmatech.example',
         linkedInUrl: 'https://linkedin.com/in/sarahjohnson-pharmatech',
-        meetingDate: '2025-11-09',
+        meetingDate: daysAgo(3),
         meetingLocation: 'Boston Convention Center',
         meetingEvent: 'SLAS 2025',
         priority: 'High',
         needsFollowUp: true,
         needsReminder: true,
-        lastContactDate: '2025-11-09',
+        lastContactDate: daysAgo(3),
         cardImage: 'public/demo-cards/card-pharmatech.svg',
         notes: 'Met at SLAS exhibition booth. Discussed new drug delivery systems.',
         followUpHistory: [],
@@ -30,13 +31,13 @@ const DEMO_CONTACTS = [
         phone: '+49 30 555 0123',
         email: 'markus.schmidt@biolab-equipment.example',
         linkedInUrl: 'https://linkedin.com/in/markusschmidt-biolab',
-        meetingDate: '2025-10-15',
+        meetingDate: daysAgo(6),
         meetingLocation: 'Berlin',
         meetingEvent: 'European Biotech Summit',
         priority: 'Medium',
         needsFollowUp: false,
         needsReminder: true,
-        lastContactDate: '2025-10-15',
+        lastContactDate: daysAgo(6),
         cardImage: 'public/demo-cards/card-biolab.svg',
         notes: 'Equipment supplier for lab automation. Follow up in 2 months.',
         followUpHistory: [],
@@ -50,20 +51,20 @@ const DEMO_CONTACTS = [
         phone: '+1 (555) 987-6543',
         email: 'alex.chen@medicare-innovations.example',
         linkedInUrl: 'https://linkedin.com/in/alexchen-medi',
-        meetingDate: '2025-09-22',
+        meetingDate: daysAgo(11),
         meetingLocation: 'San Francisco',
         meetingEvent: 'HealthTech Conference',
         priority: 'Low',
         needsFollowUp: true,
         needsReminder: false,
-        lastContactDate: '2023-11-01', // 425 days ago for testing
+        lastContactDate: daysAgo(11),
         cardImage: 'public/demo-cards/card-medicare.svg',
         notes: 'Interesting discussion about AI in healthcare diagnostics.',
         followUpHistory: [],
         createdAt: new Date().toISOString()
     },
     // Invented demo Prospect (no phone, email or LinkedIn yet), met at the invented demo
-    // event "Northbridge Lab Expo 2025" (see src/data/events.js)
+    // event "Northbridge Lab Expo" (see src/data/events.js)
     {
         id: '4',
         name: 'Elena Marsh',
@@ -72,14 +73,14 @@ const DEMO_CONTACTS = [
         phones: [],
         emails: [],
         linkedInUrl: '',
-        meetingDate: '2025-11-13',
+        meetingDate: daysAgo(7),
         meetingLocation: 'Harbor Hall, Rotterdam',
-        meetingEvent: 'Northbridge Lab Expo 2025',
+        meetingEvent: 'Northbridge Lab Expo',
         eventId: 'demo-event-1',
         priority: 'Medium',
         needsFollowUp: false,
         needsReminder: false,
-        lastContactDate: '2025-11-13',
+        lastContactDate: daysAgo(7),
         notes: 'Stopped by the booth after the panel. Interested in sample tracking; wants a short demo next month.',
         followUpHistory: [],
         createdAt: new Date().toISOString()
