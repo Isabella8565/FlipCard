@@ -2,11 +2,13 @@
 const STORAGE_KEY = 'business-card-events';
 
 import { daysAgo } from './demo-dates.js';
-// Invented demo event, shown until the user has saved events of their own. A 3-day event
-// that ended 6 days before the app was first opened, so Elena Marsh's meeting (7 days ago)
-// falls on its middle day.
+// Invented demo events, shown until the user has saved events of their own.
+// BioTech Summit and ChemExpo move with the day the app is first opened; Northbridge Lab Expo
+// is the event used in the demo video, on fixed dates, with nobody met there yet.
 const DEMO_EVENTS = [
-    { id: 'demo-event-1', name: 'Northbridge Lab Expo', place: 'Harbor Hall, Rotterdam', startDate: daysAgo(8), endDate: daysAgo(6), createdAt: new Date().toISOString() }
+    { id: 'demo-event-biotech', name: 'BioTech Summit', place: 'Riverside Congress Center, Basel', startDate: daysAgo(8), endDate: daysAgo(6), createdAt: new Date().toISOString() },
+    { id: 'demo-event-chemexpo', name: 'ChemExpo', place: 'Westpark Hall, Lyon', startDate: daysAgo(20), endDate: daysAgo(18), createdAt: new Date().toISOString() },
+    { id: 'demo-event-1', name: 'Northbridge Lab Expo', place: 'Harbor Hall, Rotterdam', startDate: '2026-11-23', endDate: '2026-11-25', createdAt: new Date().toISOString() }
 ];
 let events = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEMO_EVENTS.map(e => ({ ...e }));
 

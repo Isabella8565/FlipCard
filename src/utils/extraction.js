@@ -90,13 +90,17 @@ export function readImageFile(file) {
 }
 
 // Calculate days since last contact
+// Whole calendar days between the saved date (YYYY-MM-DD) and today, both taken as local
+// dates, so a date 3 days ago is always "3 days ago" whatever the time of day or time zone
 export function getDaysSinceLastContact(lastContactDate) {
     if (!lastContactDate) return 0;
-    
-    const lastContact = new Date(lastContactDate);
-    const today = new Date();
-    const diffTime = Math.abs(today - lastContact);
-    return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(lastContactDate));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const lastContact = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(lastContactDate);
+    if (!m) lastContact.setHours(0, 0, 0, 0);
+    // Math.round keeps whole days across daylight-saving changes
+    return Math.abs(Math.round((today - lastContact) / (1000 * 60 * 60 * 24)));
 }
 
 // Check if contact needs follow-up (> 90 days)
