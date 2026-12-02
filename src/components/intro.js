@@ -1,6 +1,6 @@
 // Opening animation: on a plain cream background a Rolodex grows in the middle of the
 // screen while six white cards burst out of it, flips a few cards, shows "FlipCard", then shrinks into its place in the
-// sidebar and the app appears. Click, Esc, Enter or "Skip" ends it early.
+// sidebar and the app appears. It always plays to the end; nothing skips it.
 import { createRolodex, letterCards } from './rolodex3d.js';
 
 // Timeline (about 2.6 seconds in total):
@@ -82,12 +82,11 @@ export function playIntro() {
         ${burstCardsHTML()}
         <div class="intro-rolodex-wrap"></div>
         <h1 class="intro-title">FlipCard<small>Turn the wheel, flip a card</small></h1>
-        <button type="button" class="intro-skip">Skip ›</button>
     `;
     // Start a few cards back, so after the flips it settles on the C card (with D and B behind)
     const cards = letterCards();
     const startFront = (cards.length - FLIP_STEPS.length % cards.length) % cards.length;
-    const rolodex = createRolodex({ cards, front: startFront, className: 'rolo-intro' });
+    const rolodex = createRolodex({ cards, front: startFront, className: 'rolo-intro', snapWrap: true });
     intro.querySelector('.intro-rolodex-wrap').appendChild(rolodex.el);
     document.body.appendChild(intro);
     document.body.classList.add('intro-open');
@@ -100,7 +99,6 @@ export function playIntro() {
         if (ended) return;
         ended = true;
         timers.forEach(clearTimeout);
-        document.removeEventListener('keydown', onKey);
 
         // Fly the big Rolodex into the small one in the sidebar, then fade the scene away
         const wrap = intro.querySelector('.intro-rolodex-wrap');
@@ -125,12 +123,6 @@ export function playIntro() {
         }, reduce ? 350 : FLY_MS);
         intro.style.transitionDuration = (reduce ? 350 : FLY_MS) + 'ms';
     }
-
-    function onKey(e) {
-        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end();
-    }
-    intro.addEventListener('click', end);
-    document.addEventListener('keydown', onKey);
 
     if (reduce) {
         intro.classList.add('show-title');

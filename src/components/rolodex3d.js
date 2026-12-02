@@ -10,7 +10,9 @@
 // A flip turns one card around the axle: the front card tips back onto the stack behind
 // it, and the next card swings up from below, out of and back into the screen.
 //
-// createRolodex({ cards, front, className }) -> { el, flipNext(), flipTo(i), front }
+// createRolodex({ cards, front, className, snapWrap }) -> { el, flipNext(), flipTo(i), front }
+//   snapWrap: a card that wraps around the drum (from the back of the stack to the far end
+//   of the cards below) jumps there at once instead of swinging across the front
 //   cards: [{ tab, tabPos 0..1 or tabLeft %, tabClass, blankTab, lines: [..], title, sub, icon }]
 
 // Angle (degrees, around the axle; positive leans the top away from you) for a card
@@ -48,7 +50,7 @@ function tabHTML(c, withText) {
     return `<span class="rolo-tab ${esc(cls)}" style="left:${left}%">${withText && c.tab ? esc(c.tab) : ''}</span>`;
 }
 
-export function createRolodex({ cards, front = 0, className = '' }) {
+export function createRolodex({ cards, front = 0, className = '', snapWrap = false }) {
     const el = document.createElement('div');
     el.className = `rolo ${className}`;
     el.setAttribute('aria-hidden', 'true');
@@ -92,12 +94,22 @@ export function createRolodex({ cards, front = 0, className = '' }) {
             // Place relative to the front card, wrapped around the drum
             let r = ((i - api.front) % n + n) % n;
             if (r > n / 2) r -= n;
+            // Wrapping around (e.g. from the back of the stack to the bottom of the cards
+            // below): without this the card's transition swings it across the whole front
+            // while it fades out, and looks like the flipping card tearing in half
+            const wraps = snapWrap && card._r !== undefined && Math.abs(r - card._r) > n / 2;
+            card._r = r;
+            if (wraps) card.style.transition = 'none';
             card.style.setProperty('--a', slotAngle(r) + 'deg');
             card.style.setProperty('--lift', -slotLift(r) + 'em');
             card.style.setProperty('--shade', slotShade(r));
             card.style.opacity = r < -5 || r > 5 ? 0 : 1;
             card.style.zIndex = String(r === 0 ? 50 : r < 0 ? 40 + r : 30 - r);
             card.classList.toggle('is-front', r === 0);
+            if (wraps) {
+                card.getBoundingClientRect();   // apply the jump now, then turn transitions back on
+                card.style.transition = '';
+            }
         });
     }
 

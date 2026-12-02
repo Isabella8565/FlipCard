@@ -378,20 +378,6 @@ body.intro-open #sideRolodex .rolo-tab { opacity: 0; }
     font-size: 0.5em;
 }
 .intro.show-title .intro-title { opacity: 1; transform: none; }
-.intro-skip {
-    position: absolute;
-    right: 1.25rem; bottom: 1.25rem;
-    background: transparent;
-    color: #5b3a1e;
-    border: 1px solid rgba(91, 58, 30, 0.45);
-    border-radius: 999px;
-    padding: 0.35rem 1rem;
-    font: italic 400 0.95rem var(--serif, Georgia, serif);
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    z-index: 2;
-}
-.intro-skip:hover { background: rgba(255, 250, 235, 0.6); }
 
 /* =========================================================
    Main layout: Rolodex sidebar (desktop), top bar (mobile)
