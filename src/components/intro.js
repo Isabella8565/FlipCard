@@ -1,5 +1,5 @@
-// Opening animation: a warm afternoon desk, a Rolodex grows in the middle of the
-// screen, flips a few cards, shows "FlipCard", then shrinks into its place in the
+// Opening animation: on a plain cream background a Rolodex grows in the middle of the
+// screen while six white cards burst out of it, flips a few cards, shows "FlipCard", then shrinks into its place in the
 // sidebar and the app appears. Click, Esc, Enter or "Skip" ends it early.
 import { createRolodex, letterCards } from './rolodex3d.js';
 
@@ -19,63 +19,57 @@ const TITLE_AT_MS = 1050;
 const END_AT_MS = 2150;
 const FLY_MS = 450;
 
-// ---------- Scene: warm paper wall, one sunbeam, a framed picture, a small plant, a desk ----------
+// ---------- Scene: six white cards burst out of the Rolodex like a party popper ----------
+// Final spot (percent of screen, card centre), size, final tilt, and how each card flies:
+// delay and flight time in ms, arc = how far the path bends sideways (share of the
+// distance, sign = side), spin = extra turn during the flight, drift = rhythm and direction.
+const BURST_CARDS = [
+    { x: 29, y: 46, size: 'large',  tilt: -25, delay: 0,   fly: 560, arc:  0.28, spin: -200, driftMs: 700, dy: -8 },
+    { x: 17, y: 22, size: 'medium', tilt: -12, delay: 70,  fly: 680, arc: -0.34, spin:  160, driftMs: 820, dy:  8 },
+    { x: 77, y: 70, size: 'large',  tilt:  20, delay: 30,  fly: 600, arc: -0.22, spin:  220, driftMs: 760, dy: -8 },
+    { x: 87, y: 86, size: 'medium', tilt: -16, delay: 160, fly: 700, arc:  0.30, spin: -170, driftMs: 900, dy:  8 },
+    { x: 69, y: 27, size: 'small',  tilt:  -6, delay: 110, fly: 520, arc:  0.40, spin:  250, driftMs: 650, dy: -8 },
+    { x: 20, y: 73, size: 'medium', tilt:   8, delay: 200, fly: 640, arc: -0.26, spin: -230, driftMs: 860, dy:  8 },
+];
+const BURST_STEPS = 32;                                      // keyframes along each curved path
+const easeOutBack = u => { const c = 1.25; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; }; // slight overshoot
+const easeOutCubic = u => 1 - (1 - u) ** 3;
 
-// A framed picture: thin wood frame, cream mat, a calm abstract print (mustard sun,
-// muted teal hills, one thin horizon line), hung from a thin wire
-const FRAMED_PICTURE = `
-    <div class="intro-art">
-        <svg class="intro-art-wire" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M20 20 L50 2 L80 20" fill="none" stroke="#7a5432" stroke-width="0.8" vector-effect="non-scaling-stroke"/>
-            <circle cx="50" cy="2" r="1.6" fill="#7a5432"/>
-        </svg>
-        <div class="intro-art-frame">
-            <svg class="intro-art-print" viewBox="0 0 80 100" aria-hidden="true">
-                <rect width="80" height="100" fill="#f3e8d2"/>
-                <circle cx="52" cy="38" r="13" fill="#d9a62e" opacity="0.9"/>
-                <path d="M0 70 Q20 54 40 64 T80 58 V100 H0 Z" fill="#4f8a86" opacity="0.85"/>
-                <path d="M0 80 Q26 68 52 78 T80 74 V100 H0 Z" fill="#3a6b68" opacity="0.9"/>
-                <line x1="6" y1="64" x2="74" y2="64" stroke="#5b3a1e" stroke-width="0.4" opacity="0.5"/>
-            </svg>
-        </div>
-    </div>`;
+function burstCardsHTML() {
+    return BURST_CARDS.map(c =>
+        `<div class="intro-fly" style="--x:${c.x}%;--y:${c.y}%;--r:${c.tilt}deg">` +
+        `<div class="intro-drift" style="--drift-ms:${c.driftMs}ms;--drift-delay:${c.delay + c.fly}ms;--dy:${c.dy}px">` +
+        `<div class="intro-card ${c.size}"></div></div></div>`).join('');
+}
 
-// A small plant in a muted teal pot: clean vector leaves with thin midribs
-const PLANT = `
-    <div class="intro-plant" aria-hidden="true">
-        <svg viewBox="0 0 120 200">
-            <ellipse cx="60" cy="197" rx="38" ry="3.5" fill="rgba(60,38,18,0.22)"/>
-            <g class="intro-plant-leaves">
-                <path d="M60 140 C 52 110, 40 80, 30 50 C 46 70, 60 100, 60 140 Z" fill="#6f8f6b"/>
-                <path d="M60 140 C 62 100, 66 58, 63 18 C 75 56, 72 104, 60 140 Z" fill="#587a5a"/>
-                <path d="M60 140 C 70 112, 86 90, 102 68 C 93 96, 77 120, 60 140 Z" fill="#7d9b74"/>
-                <path d="M60 140 C 47 126, 30 118, 12 112 C 32 106, 51 118, 60 140 Z" fill="#86a27c"/>
-                <path d="M60 140 C 74 128, 92 125, 110 122 C 93 114, 72 118, 60 140 Z" fill="#6a8a66"/>
-                <path d="M60 140 C 56 120, 50 102, 45 84 C 57 98, 62 118, 60 140 Z" fill="#93ad88"/>
-                <g fill="none" stroke="#3f5a41" stroke-width="0.7" stroke-linecap="round" opacity="0.55">
-                    <path d="M60 140 Q 47 96 31 52"/><path d="M60 140 Q 66 80 63 20"/>
-                    <path d="M60 140 Q 80 104 101 70"/><path d="M60 140 Q 36 118 13 112"/>
-                    <path d="M60 140 Q 86 124 109 122"/>
-                </g>
-            </g>
-            <path d="M31 140 H89 L84 194 Q60 198 36 194 Z" fill="#4f8a86"/>
-            <path d="M31 140 H60 V197 Q46 197 36 194 Z" fill="#5e9894"/>
-            <rect x="28" y="135" width="64" height="8" rx="2" fill="#5a9692"/>
-            <line x1="33" y1="152" x2="87" y2="152" stroke="#d9a62e" stroke-width="1" opacity="0.7"/>
-        </svg>
-    </div>`;
-
-// Dust motes inside the sunbeam, at fixed spots so every opening looks the same
-function dustMotes() {
-    const motes = [
-        [22, 12, 3, 7.5], [38, 18, 2, 9], [55, 9, 2.5, 8], [70, 24, 1.8, 10], [30, 32, 2.2, 8.5],
-        [48, 38, 3, 7], [64, 44, 1.6, 9.5], [80, 36, 2.4, 8], [26, 52, 1.8, 10.5], [42, 58, 2.6, 7.8],
-        [58, 63, 2, 9.2], [74, 56, 2.8, 8.4], [34, 74, 2, 9.8], [52, 80, 1.6, 8.8], [68, 72, 2.4, 7.6],
-        [46, 90, 2, 9]
-    ];
-    return motes.map(([x, y, size, dur], i) =>
-        `<span style="left:${x}%;top:${y}%;width:${size}px;height:${size}px;animation-duration:${dur}s,${(dur / 2.6).toFixed(1)}s;animation-delay:-${(i * 0.7).toFixed(1)}s,-${(i * 0.4).toFixed(1)}s"></span>`
-    ).join('');
+// Fly each card from the Rolodex centre to its spot along a curve, past it a little and back
+function burstCards(intro) {
+    const wrap = intro.querySelector('.intro-rolodex-wrap');
+    // Centre of the Rolodex at full size (offset sizes ignore the grow animation's scale;
+    // the wrap is centred on its left edge by translateX(-50%))
+    const ox = wrap.offsetLeft, oy = wrap.offsetTop + wrap.offsetHeight / 2;
+    intro.querySelectorAll('.intro-fly').forEach((el, i) => {
+        const c = BURST_CARDS[i];
+        const fx = innerWidth * c.x / 100, fy = innerHeight * c.y / 100;
+        const sx = ox - fx, sy = oy - fy;                  // start, relative to the final spot
+        const len = Math.hypot(sx, sy) || 1;
+        // Control point: the middle of the path, pushed sideways to make an arc
+        const cx = sx / 2 + (-sy / len) * c.arc * len, cy = sy / 2 + (sx / len) * c.arc * len;
+        const frames = [];
+        for (let k = 0; k <= BURST_STEPS; k++) {
+            const u = k / BURST_STEPS, t = easeOutBack(u), m = 1 - t;
+            // Quadratic curve from the start through the control point to the final spot (0, 0);
+            // t goes a little past 1, so the card flies past its spot and settles back
+            const x = m * m * sx + 2 * m * t * cx, y = m * m * sy + 2 * m * t * cy;
+            const rot = c.tilt + c.spin * (1 - t);
+            const scale = 0.1 + 0.9 * easeOutCubic(u);
+            frames.push({
+                transform: `translate(-50%, -50%) translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`,
+                opacity: Math.min(1, u / 0.3).toFixed(3),
+            });
+        }
+        el.animate(frames, { duration: c.fly, delay: c.delay, easing: 'linear', fill: 'both' });
+    });
 }
 
 export function playIntro() {
@@ -85,13 +79,7 @@ export function playIntro() {
     intro.setAttribute('role', 'dialog');
     intro.setAttribute('aria-label', 'FlipCard opening');
     intro.innerHTML = `
-        <div class="intro-wall"></div>
-        ${FRAMED_PICTURE}
-        <div class="intro-desk"></div>
-        <div class="intro-desk-light"></div>
-        ${PLANT}
-        <div class="intro-beam"><div class="intro-beam-light"></div><div class="intro-dust">${dustMotes()}</div></div>
-        <div class="intro-grain"></div>
+        ${burstCardsHTML()}
         <div class="intro-rolodex-wrap"></div>
         <h1 class="intro-title">FlipCard<small>Turn the wheel, flip a card</small></h1>
         <button type="button" class="intro-skip">Skip ›</button>
@@ -151,7 +139,10 @@ export function playIntro() {
     }
 
     // Grow in, whir through the cards without stopping, show the name, then go to the app
-    requestAnimationFrame(() => intro.classList.add('is-playing'));
+    requestAnimationFrame(() => {
+        intro.classList.add('is-playing');
+        burstCards(intro);   // the cards burst out as the Rolodex starts to grow
+    });
     rolodex.el.classList.add('rolo-whir'); // tabs hidden from the start, so none flip around
     let at = WHIR_START_MS;
     FLIP_STEPS.forEach((ms, i) => {
