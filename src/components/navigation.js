@@ -1,7 +1,7 @@
 // Navigation: a Rolodex sidebar (desktop) or top bar (mobile).
 // The four options stand next to a small 3D Rolodex; switching pages flips the
-// Rolodex forward to that page's card.
-import { createRolodex } from './rolodex3d.js';
+// Rolodex to that page's card.
+import { createRolodex, cssEase, releaseTabs } from './rolodex3d.js';
 
 // Thin line icons (1.5px strokes), drawn as small SVGs so all four match
 const icon = (body) => `
@@ -19,7 +19,7 @@ const TABS = [
     { path: '/events', label: 'Events', sticker: 'sticker-wood', icon: CALENDAR_ICON, sub: 'Where you met' }
 ];
 
-// The sidebar Rolodex holds each page's card twice, so it always flips forward.
+// The sidebar Rolodex holds each page's card twice, so it always flips the same way.
 // Each card carries a notebook index sticker with the page's full name, in its own
 // color and its own place along the top, so all four stickers show side by side.
 const ROLODEX_CARDS = [...TABS, ...TABS].map((t, i) => ({
@@ -52,7 +52,19 @@ function setContactsMenu(root, open) {
 }
 
 let rolodexFront = null; // card shown on the last render, so the next render can flip from it
-let flipTimer = null;
+let flipRun = 0;          // counts renders, so an older flip stops when the sidebar is drawn again
+const FLIP_GAP_MS = 170;  // a new card starts turning every 170 ms
+const FLIP_TURN_MS = 620; // each turn takes 0.62 s
+const LABEL_FADE_MS = 350; // a falling card's label fades back in over 0.35 s once it has landed
+// The sidebar card's ease, the same curve as CSS cubic-bezier(0.34, 1.32, 0.52, 1): springs a
+// little past its place and back
+function springEase(p) {
+    const x1 = 0.34, y1 = 1.32, x2 = 0.52, y2 = 1;
+    const bez = (u, a, b) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+    let lo = 0, hi = 1, u = p;
+    for (let k = 0; k < 30; k++) { u = (lo + hi) / 2; if (bez(u, x1, x2) < p) lo = u; else hi = u; }
+    return p <= 0 ? 0 : p >= 1 ? 1 : bez(u, y1, y2);
+}
 
 export function renderNavigation(container, currentPage = '/scan') {
     // The home page "/" shows the Scan page, so the Scan tab is the active one there
@@ -118,11 +130,16 @@ export function renderNavigation(container, currentPage = '/scan') {
         });
     }
 
-    // Start from the card shown last time, then flip forward card by card to this page
+    // Start from the card shown last time, then flip card by card to this page. The drum turns
+    // backwards (towards lower card numbers), as in the opening: the top card falls forward over
+    // the axle as one piece and lands on the cards below. (Turning forwards, the card below swung
+    // up while the one above stayed, which looked like a card tearing.) The first render has
+    // nothing to flip from and picks the same card as before.
+    const N = ROLODEX_CARDS.length;
     const target = (() => {
-        const from = rolodexFront ?? -1;
-        for (let k = 1; k <= ROLODEX_CARDS.length; k++) {
-            const i = (from + k + ROLODEX_CARDS.length) % ROLODEX_CARDS.length;
+        if (rolodexFront === null) return Math.max(0, ROLODEX_CARDS.findIndex(c => c.path === active));
+        for (let k = 1; k <= N; k++) {
+            const i = ((rolodexFront - k) % N + N) % N;
             if (ROLODEX_CARDS[i].path === active) return i;
         }
         return 0;
@@ -132,20 +149,63 @@ export function renderNavigation(container, currentPage = '/scan') {
     container.querySelector('#sideRolodex').appendChild(rolodex.el);
     rolodexFront = target;
 
-    clearInterval(flipTimer);
+    flipRun++;                                     // stops a flip still running from the last render
     if (start !== target) {
         const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduceMotion) {
             rolodex.flipTo(target);
         } else {
-            // Let the first frame paint, then flip one card at a time
-            requestAnimationFrame(() => {
-                rolodex.flipNext();
-                flipTimer = setInterval(() => {
-                    if (rolodex.front === target || !rolodex.el.isConnected) return clearInterval(flipTimer);
-                    rolodex.flipNext();
-                }, 170);
-            });
+            // Same timing as before: a new card starts turning every 170 ms and each turn takes
+            // 0.62 s with the same springy ease. All of it is drawn once per frame from one clock
+            // (the frame's own timestamp), so the moving cards cannot drift apart when the machine
+            // is busy (for example while screen recording) and frames drop or timers fire late.
+            const steps = ((start - target) % N + N) % N;
+            const run = flipRun;
+            let t0 = null;
+            const turned = t => {                  // how many cards have turned at t ms
+                let sum = 0;
+                for (let k = 0; k < steps; k++) sum += springEase(Math.min(1, Math.max(0, (t - k * FLIP_GAP_MS) / FLIP_TURN_MS)));
+                return sum;
+            };
+            const total = (steps - 1) * FLIP_GAP_MS + FLIP_TURN_MS;
+            // Labels: hidden while their card falls (rolodex3d.js marks it is-falling), then faded
+            // back in over 0.35 s with the "ease" curve, drawn here from the same clock as the
+            // flip, never with a CSS opacity transition (see cssEase in rolodex3d.js)
+            const cardEls = [...rolodex.el.querySelectorAll('.rolo-card')];
+            const tabsOf = new Map(cardEls.map(c => [c, [...c.querySelectorAll('.rolo-tab')]]));
+            const allTabs = [].concat(...tabsOf.values());
+            const fadeFrom = new Map();            // card -> time its label started fading back in
+            const wasFalling = new Set();
+            let settled = false;
+            const drawLabels = t => {
+                cardEls.forEach(card => {
+                    const tabs = tabsOf.get(card);
+                    const falling = !settled && card.classList.contains('is-falling');
+                    if (falling) { wasFalling.add(card); fadeFrom.delete(card); }
+                    else if (wasFalling.has(card)) { wasFalling.delete(card); fadeFrom.set(card, t); }
+                    let op = '';                     // '' = as the stylesheet says (fully shown)
+                    if (falling) op = '0';
+                    else if (fadeFrom.has(card)) {
+                        const p = (t - fadeFrom.get(card)) / LABEL_FADE_MS;
+                        if (p >= 1) fadeFrom.delete(card); else op = String(cssEase(p));
+                    }
+                    // While the opening is on screen it hides these labels itself (body.intro-open)
+                    if (document.body.classList.contains('intro-open')) op = '';
+                    tabs.forEach(tab => { tab.style.transition = 'none'; tab.style.opacity = op; });
+                });
+            };
+            const frame = now => {
+                if (run !== flipRun || !rolodex.el.isConnected) return;
+                if (t0 === null) t0 = now;         // the first frame has painted: start the clock
+                const t = now - t0;
+                // (the ease springs a little past the target; the front mark stays on the target)
+                if (t < total) { const pos = start - turned(t); rolodex.drawAt(pos, Math.max(pos, start - steps)); }
+                else if (!settled) { settled = true; rolodex.settle(target); }
+                drawLabels(t);
+                if (settled && fadeFrom.size === 0) return releaseTabs(allTabs, rolodex.el);
+                requestAnimationFrame(frame);
+            };
+            requestAnimationFrame(frame);
         }
     }
 }

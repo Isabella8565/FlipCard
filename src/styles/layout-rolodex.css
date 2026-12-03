@@ -185,12 +185,16 @@
 }
 /* Clean flip: no tabs flying around while the cards whir */
 .rolo.rolo-whir .rolo-tab { opacity: 0; transition: none; }
+/* Sidebar flip: the falling card's tab is hidden while it crosses the front (rolodex3d.js drawAt) */
+.rolo .rolo-card.is-falling .rolo-tab, #sideRolodex .rolo-card.is-falling .rolo-tab { opacity: 0; transition: none; }
 /* Opening: colour-only tabs (no letters) */
 .rolo-tab.intro-tab-mustard { background: #e8b93a; border-color: #c99a1f; }
 .rolo-tab.intro-tab-teal    { background: #6a9a8a; border-color: #557f71; }
 .rolo-tab.intro-tab-brown   { background: #8a6a45; border-color: #5b4a33; }
 /* The sidebar Rolodex's stickers wait under the opening and appear once it ends */
-#sideRolodex .rolo-tab { transition: opacity 0.35s ease; }
+/* No CSS opacity transition on these labels: their fades are drawn frame by frame (fadeInTabs in
+   rolodex3d.js, the flip in navigation.js), so no tab gets its own layer inside the 3D drum */
+#sideRolodex .rolo-tab { transition: none; }
 body.intro-open #sideRolodex .rolo-tab { opacity: 0; }
 
 /* Sidebar: notebook index stickers in the app's palette, with the page's full name,
@@ -294,6 +298,16 @@ body.intro-open #sideRolodex .rolo-tab { opacity: 0; }
     transition: opacity 0.45s ease;
 }
 .intro.is-leaving { opacity: 0; pointer-events: none; }
+/* Before any script runs (html.intro-pending is set in index.html), the first paint is the
+   opening's own start: the plain cream page, with the app (and its white "Loading..." card)
+   hidden until the opening covers it */
+html.intro-pending { background: #f7f1dd; }
+html.intro-pending #app { visibility: hidden; }
+/* The opening waits for a painted frame before its clock starts; until then it holds the
+   grow's starting pose (Rolodex at 12% size in the centre, see intro-grow; bursting cards at
+   their start, see burstCards) */
+.intro.is-waiting .intro-rolodex-wrap { transform: translateX(-50%) translateY(-44%) scale(0.12); opacity: 0; }
+.intro.is-waiting .intro-fly { opacity: 0; }
 .intro.is-leaving .intro-rolodex-wrap { opacity: 1; }
 
 /* ---------- Opening scene: plain cream, six white cards burst out of the Rolodex ----------
@@ -345,10 +359,13 @@ body.intro-open #sideRolodex .rolo-tab { opacity: 0; }
 .intro.is-playing .intro-rolodex-wrap {
     animation: intro-grow 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
+/* Grows in place around its own centre. The wrap scales from its bottom edge (that origin
+   is also used by the exit), so the start lifts it by (1 - 0.12) / 2 = 44% of its height:
+   the small Rolodex then sits exactly where the full-size one's centre will be. */
 @keyframes intro-grow {
-    from { transform: translateX(-50%) scale(0.12); opacity: 0; }
+    from { transform: translateX(-50%) translateY(-44%) scale(0.12); opacity: 0; }
     25% { opacity: 1; }
-    to { transform: translateX(-50%) scale(1); opacity: 1; }
+    to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; }
 }
 .intro-title {
     position: absolute;

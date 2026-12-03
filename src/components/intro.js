@@ -1,7 +1,7 @@
 // Opening animation: on a plain cream background a Rolodex grows in the middle of the
 // screen while six white cards burst out of it, flips a few cards, shows "FlipCard", then shrinks into its place in the
 // sidebar and the app appears. It always plays to the end; nothing skips it.
-import { createRolodex, letterCards } from './rolodex3d.js';
+import { createRolodex, letterCards, fadeInTabs } from './rolodex3d.js';
 
 // Timeline (about 2.6 seconds in total):
 //   0 - 0.7 s      the Rolodex grows in
@@ -34,6 +34,41 @@ const BURST_CARDS = [
 const BURST_STEPS = 32;                                      // keyframes along each curved path
 const easeOutBack = u => { const c = 1.25; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; }; // slight overshoot
 const easeOutCubic = u => 1 - (1 - u) ** 3;
+
+// Runs fn once the page's first paint has reached the screen. On a cold first load the
+// browser can run animation frames for a while before anything is shown (measured: the
+// first paint came about 100 ms after two animation frames), so frames alone are not enough.
+// Browsers without paint timing, or if no paint entry arrives within 600 ms: run fn anyway.
+function afterFirstPaint(fn) {
+    let done = false;
+    const go = () => { if (!done) { done = true; fn(); } };
+    const painted = () => performance.getEntriesByType && performance.getEntriesByType('paint').length > 0;
+    const supported = window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes('paint');
+    if (!supported || painted()) return go();
+    const po = new PerformanceObserver(() => { po.disconnect(); go(); });
+    po.observe({ type: 'paint', buffered: true });
+    setTimeout(() => { po.disconnect(); go(); }, 600);
+}
+
+// The last flip's ease-out, the same curve as CSS cubic-bezier(0.25, 0.6, 0.35, 1)
+function lastTurnEase(p) {
+    const x1 = 0.25, y1 = 0.6, x2 = 0.35, y2 = 1;
+    const bez = (u, a, b) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+    let lo = 0, hi = 1, u = p;
+    for (let k = 0; k < 30; k++) { u = (lo + hi) / 2; if (bez(u, x1, x2) < p) lo = u; else hi = u; }
+    return bez(u, y1, y2);
+}
+
+// The tabs' fade-in after the flips: 0.3 s with the CSS "ease" curve, cubic-bezier(0.25, 0.1, 0.25, 1)
+// (the same fade the .rolo-tab transition gave)
+const TABS_FADE_MS = 300;
+function tabsEase(p) {
+    const x1 = 0.25, y1 = 0.1, x2 = 0.25, y2 = 1;
+    const bez = (u, a, b) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+    let lo = 0, hi = 1, u = p;
+    for (let k = 0; k < 30; k++) { u = (lo + hi) / 2; if (bez(u, x1, x2) < p) lo = u; else hi = u; }
+    return bez(u, y1, y2);
+}
 
 function burstCardsHTML() {
     return BURST_CARDS.map(c =>
@@ -83,22 +118,33 @@ export function playIntro() {
         <div class="intro-rolodex-wrap"></div>
         <h1 class="intro-title">FlipCard<small>Turn the wheel, flip a card</small></h1>
     `;
-    // Start a few cards back, so after the flips it settles on the C card (with D and B behind)
+    // Start a few cards ahead, so after the flips it settles on the C card (with D and B behind).
+    // The flips run backwards through the drum: the top card falls forward over the axle as
+    // one piece and lands on the cards hanging below, like a flip calendar. (Flipping forwards,
+    // the card below swung up while the one above stayed, which looked like a card tearing.)
+    // With 12 cards and 6 flips this is the same starting card as before, so the Rolodex looks
+    // the same at rest.
     const cards = letterCards();
-    const startFront = (cards.length - FLIP_STEPS.length % cards.length) % cards.length;
+    const startFront = FLIP_STEPS.length % cards.length;
     const rolodex = createRolodex({ cards, front: startFront, className: 'rolo-intro', snapWrap: true });
     intro.querySelector('.intro-rolodex-wrap').appendChild(rolodex.el);
+    // Until the opening starts it holds the grow's starting pose. (index.html already paints the
+    // plain cream page before any script runs, see html.intro-pending in layout-rolodex.css.)
+    if (!reduce) intro.classList.add('is-waiting');
     document.body.appendChild(intro);
     document.body.classList.add('intro-open');
+    document.documentElement.classList.remove('intro-pending');   // the opening now covers the app
 
     const timers = [];
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
     let ended = false;
+    let stopFlips = null;
 
     function end() {
         if (ended) return;
         ended = true;
         timers.forEach(clearTimeout);
+        if (stopFlips) stopFlips();
 
         // Fly the big Rolodex into the small one in the sidebar, then fade the scene away
         const wrap = intro.querySelector('.intro-rolodex-wrap');
@@ -119,6 +165,10 @@ export function playIntro() {
         intro.classList.add('is-leaving');
         setTimeout(() => {
             intro.remove();
+            // The sidebar's labels fade in now (0.35 s, "ease"), drawn frame by frame rather than
+            // by a CSS opacity transition (see fadeInTabs in rolodex3d.js)
+            const side = document.querySelector('#sideRolodex .rolo');
+            if (side) fadeInTabs(side, 350);
             document.body.classList.remove('intro-open');
         }, reduce ? 350 : FLY_MS);
         intro.style.transitionDuration = (reduce ? 350 : FLY_MS) + 'ms';
@@ -130,24 +180,80 @@ export function playIntro() {
         return;
     }
 
-    // Grow in, whir through the cards without stopping, show the name, then go to the app
-    requestAnimationFrame(() => {
+    rolodex.el.classList.add('rolo-whir'); // tabs hidden from the start, so none flip around
+    // The opening's clock starts only once the browser has painted: after the page's first
+    // paint has reached the screen, plus two animation frames with the opening in place. On a
+    // slow first load that paint can come late, and starting the clock earlier meant the Rolodex
+    // first showed up half grown. Everything in start() (grow, bursting cards, flips, title,
+    // exit) counts from that moment.
+    afterFirstPaint(() => requestAnimationFrame(() => requestAnimationFrame(start)));
+
+
+    function start() {
+        if (ended) return;
+        // Grow in, whir through the cards without stopping, show the name, then go to the app
+        intro.classList.remove('is-waiting');
         intro.classList.add('is-playing');
         burstCards(intro);   // the cards burst out as the Rolodex starts to grow
-    });
-    rolodex.el.classList.add('rolo-whir'); // tabs hidden from the start, so none flip around
-    let at = WHIR_START_MS;
-    FLIP_STEPS.forEach((ms, i) => {
-        later(() => {
-            // Each card turn takes exactly as long as the gap to the next one, so the motion never stops;
-            // the last turn eases out so the card settles instead of stopping abruptly
-            rolodex.el.style.setProperty('--whir-ms', ms + 'ms');
-            rolodex.el.style.setProperty('--whir-ease', i === FLIP_STEPS.length - 1 ? 'cubic-bezier(0.25, 0.6, 0.35, 1)' : 'linear');
-            rolodex.flipNext();
-        }, at);
-        at += ms;
-    });
-    later(() => rolodex.el.classList.remove('rolo-whir'), at);
-    later(() => intro.classList.add('show-title'), TITLE_AT_MS);
-    later(end, END_AT_MS);
+        // The 6 flips are drawn frame by frame from one clock (the frame's own timestamp, counted
+        // from the start of the opening). Each frame works out how far the drum has turned and
+        // draws every card from that single number, so the falling card, its shading and the two
+        // stacks always match, even when the machine is busy (for example while screen recording)
+        // and frames are dropped or timers fire late. Same schedule as before: each card turn takes
+        // exactly as long as the gap to the next one, so the motion never stops, and the last turn
+        // eases out so the card settles instead of stopping abruptly.
+        const clockStart = performance.now();
+        const flipsEnd = WHIR_START_MS + FLIP_STEPS.reduce((a, b) => a + b, 0);
+        function drumTurn(t) {                       // how many cards have turned at t ms
+            let at = WHIR_START_MS;
+            for (let i = 0; i < FLIP_STEPS.length; i++) {
+                const ms = FLIP_STEPS[i];
+                if (t < at + ms) {
+                    const p = Math.max(0, (t - at) / ms);
+                    return i + (i === FLIP_STEPS.length - 1 ? lastTurnEase(p) : p);
+                }
+                at += ms;
+            }
+            return FLIP_STEPS.length;
+        }
+        // After the flips the colour tabs fade in. The fade is drawn here too, frame by frame from
+        // the same clock, instead of by a CSS opacity transition: an opacity transition puts each
+        // tab on its own compositor layer inside the 3D drum, and Chrome then drew the card hanging
+        // below the axle wrongly for the whole fade (a tall white strip beside a grey one, seen
+        // in fullscreen and while screen recording).
+        const tabs = [...rolodex.el.querySelectorAll('.rolo-tab')];
+        let tabsShown = false, settled = false;
+        function showTabs(opacity) {                  // opacity = null: done, back to the stylesheet
+            if (opacity === null) {
+                tabs.forEach(tab => { tab.style.opacity = '1'; tab.style.transition = 'none'; });
+                rolodex.el.classList.remove('rolo-whir');
+                rolodex.el.getBoundingClientRect();   // apply with no transition, then hand back
+                tabs.forEach(tab => { tab.style.opacity = ''; tab.style.transition = ''; });
+                tabsShown = true;
+                return;
+            }
+            tabs.forEach(tab => { tab.style.transition = 'none'; tab.style.opacity = String(opacity); });
+            rolodex.el.classList.remove('rolo-whir');
+        }
+        function drawFlips(now) {
+            if (ended) return;
+            const t = now - clockStart;
+            if (t < flipsEnd) {
+                rolodex.drawAt(startFront - drumTurn(t));
+            } else {
+                if (!settled) { rolodex.settle(startFront - FLIP_STEPS.length); settled = true; }
+                const p = (t - flipsEnd) / TABS_FADE_MS;
+                if (p >= 1) return showTabs(null);
+                showTabs(tabsEase(p));
+            }
+            requestAnimationFrame(drawFlips);
+        }
+        stopFlips = () => {                           // the opening ends: put the drum at its last card
+            rolodex.settle(startFront - FLIP_STEPS.length);
+            if (!tabsShown) showTabs(null);
+        };
+        requestAnimationFrame(drawFlips);
+        later(() => intro.classList.add('show-title'), TITLE_AT_MS);
+        later(end, END_AT_MS);
+    }
 }

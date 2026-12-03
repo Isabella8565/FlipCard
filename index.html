@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="intro-pending">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,15 +10,21 @@
         (function () {
             var m = location.pathname.match(/\/(scan|contacts|follow-up|events)\/?$/);
             if (m && !location.hash) location.replace(location.pathname.slice(0, m.index + 1) + '#/' + m[1] + location.search);
+            // The page first paints as the opening's plain cream start (class intro-pending, set
+            // on <html> above); the opening removes it. If the app's script never runs, show the app.
+            setTimeout(function () { document.documentElement.classList.remove('intro-pending'); }, 8000);
         })();
     </script>
     <title>FlipCard · Rolodex</title>
     <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
     <link rel="stylesheet" href="src/styles/main.css">
     <link rel="stylesheet" href="src/styles/theme-rolodex.css?v=4">
-    <link rel="stylesheet" href="src/styles/layout-rolodex.css?v=24">
+    <link rel="stylesheet" href="src/styles/layout-rolodex.css?v=28">
     <link rel="stylesheet" href="src/styles/theme-premium.css?v=51">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Icon font: loaded without holding up the first paint (on a cold load it took about 1 s
+         and kept the screen white). The opening covers the page while it arrives. -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 </head>
 <body>
     <div id="app">
@@ -43,6 +49,6 @@
         </footer>
     </div>
     
-    <script type="module" src="src/index.js?v=108"></script>
+    <script type="module" src="src/index.js?v=109"></script>
 </body>
 </html>

@@ -13,6 +13,10 @@
 // createRolodex({ cards, front, className, snapWrap }) -> { el, flipNext(), flipTo(i), front }
 //   snapWrap: a card that wraps around the drum (from the back of the stack to the far end
 //   of the cards below) jumps there at once instead of swinging across the front
+// drawAt(pos): draws the drum at an in-between position (e.g. 5.4 = 40% of the way from
+//   card 6 to card 5 in front), with no CSS transitions. Every card's angle, height, shading
+//   and opacity come from this one number, so a caller that sets it once per animation frame
+//   can never get the parts of a flip out of step. settle(front) then ends at a whole card.
 //   cards: [{ tab, tabPos 0..1 or tabLeft %, tabClass, blankTab, lines: [..], title, sub, icon }]
 
 // Angle (degrees, around the axle; positive leans the top away from you) for a card
@@ -48,6 +52,41 @@ function tabHTML(c, withText) {
     // A tab without letters can still have its own colour (tabClass)
     const cls = c.tab ? (c.tabClass || '') : (c.tabClass || 'rolo-tab-blank');
     return `<span class="rolo-tab ${esc(cls)}" style="left:${left}%">${withText && c.tab ? esc(c.tab) : ''}</span>`;
+}
+
+// Labels (index tabs) fade in drawn frame by frame, never with a CSS opacity transition: an
+// opacity transition gives each tab its own compositor layer inside the 3D drum, and Chrome
+// can then draw the cards wrongly (a white strip beside a grey one under the axle).
+// The CSS "ease" curve, cubic-bezier(0.25, 0.1, 0.25, 1), the curve the tab transitions used
+export function cssEase(p) {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    const bez = (u, a, b) => 3 * a * u * (1 - u) ** 2 + 3 * b * u * u * (1 - u) + u ** 3;
+    let lo = 0, hi = 1, u = p;
+    for (let k = 0; k < 30; k++) { u = (lo + hi) / 2; if (bez(u, 0.25, 0.25) < p) lo = u; else hi = u; }
+    return bez(u, 0.1, 1);
+}
+// Hands tabs back to the stylesheet: its opacity is applied with no transition, then the
+// stylesheet's transition is allowed again (nothing changes at that point, so nothing animates)
+export function releaseTabs(tabs, root) {
+    tabs.forEach(t => { t.style.transition = 'none'; t.style.opacity = ''; });
+    root.getBoundingClientRect();
+    tabs.forEach(t => { t.style.transition = ''; });
+}
+// Fades every tab under root in from 0 over ms, starting with the next frame
+export function fadeInTabs(root, ms) {
+    const tabs = [...root.querySelectorAll('.rolo-tab')];
+    tabs.forEach(t => { t.style.transition = 'none'; t.style.opacity = '0'; });
+    let t0 = null;
+    const frame = now => {
+        if (!root.isConnected) return;
+        if (t0 === null) t0 = now;
+        const p = (now - t0) / ms;
+        if (p >= 1) return releaseTabs(tabs, root);
+        tabs.forEach(t => { t.style.opacity = String(cssEase(p)); });
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
 }
 
 export function createRolodex({ cards, front = 0, className = '', snapWrap = false }) {
@@ -113,6 +152,53 @@ export function createRolodex({ cards, front = 0, className = '', snapWrap = fal
         });
     }
 
+    // Values for one card at a whole slot r (the same numbers layout() uses)
+    const slotStyle = r => ({ a: slotAngle(r), lift: -slotLift(r), shade: slotShade(r), op: r < -5 || r > 5 ? 0 : 1 });
+    // markPos (default pos): the position used for the front mark, stacking order and the falling
+    // label. The sidebar passes its target card here while its springy ease turns the drum a
+    // little past the target, so the mark does not jump to the next card and back.
+    api.drawAt = (pos, markPos = pos) => {
+        cardEls.forEach((card, i) => {
+            let rc = ((i - pos) % n + n) % n;        // place relative to the front, wrapped around the drum
+            if (rc > n / 2) rc -= n;
+            let mc = ((i - markPos) % n + n) % n;
+            if (mc > n / 2) mc -= n;
+            const m0 = Math.floor(mc), mf = mc - m0, m1 = mf > 0 ? m0 + 1 : m0;
+            const r0 = Math.floor(rc), f = rc - r0, r1 = f > 0 ? r0 + 1 : r0;
+            let A = slotStyle(r0), B = slotStyle(r1), mix = (x, y) => x + (y - x) * f;
+            // Going round the back of the drum, from the last card below to the back of the stack
+            // behind the front card. With few cards (the sidebar has 8) both places are on view,
+            // so instead of swinging across the front the card fades out where it is and fades
+            // in at its new place. (With 12 cards, as in the opening, this step is out of view.)
+            if (r0 === -n / 2 && f > 0 && n / 2 <= 5) {
+                A = slotStyle(n / 2);
+                const out = f < 0.5, w = out ? 1 - 2 * f : 2 * f - 1, S = out ? A : B;
+                mix = (x, y) => (out ? x : y);
+                A = { ...S, op: S.op * w }; B = A;
+            }
+            card.style.transition = 'none';
+            card.style.setProperty('--a', mix(A.a, B.a) + 'deg');
+            card.style.setProperty('--lift', mix(A.lift, B.lift) + 'em');
+            card.style.setProperty('--shade', mix(A.shade, B.shade));
+            card.style.opacity = mix(A.op, B.op);
+            // Stacking order and the front mark: the slot the card is moving into (as layout() does
+            // the moment a flip starts, for the drum turning towards lower card numbers)
+            card.style.zIndex = String(m1 === 0 ? 50 : m1 < 0 ? 40 + m1 : 30 - m1);
+            card.classList.toggle('is-front', m1 === 0);
+            // The card falling over the axle: its index tab is hidden while it crosses the front
+            // (from 5% to 97% of the fall: past the ease's 3% spring at the end), so no label sweeps
+            // across the cards
+            card.classList.toggle('is-falling', m0 === 0 && mf > 0.05 && mf < 0.97);
+            card._r = m1;
+        });
+    };
+    api.settle = (i) => {
+        api.front = ((i % n) + n) % n;
+        cardEls.forEach(card => { card.style.transition = 'none'; card.classList.remove('is-falling'); });
+        layout();                                    // the exact resting values, as before
+        el.getBoundingClientRect();                  // apply them now, with no transition...
+        cardEls.forEach(card => { card.style.transition = ''; });   // ...then allow transitions again
+    };
     api.flipNext = () => { api.front = (api.front + 1) % n; layout(); };
     api.flipTo = (i) => { api.front = ((i % n) + n) % n; layout(); };
     layout();

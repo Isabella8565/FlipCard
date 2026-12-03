@@ -118,6 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('Available pages: #/scan, #/contacts, #/follow-up, #/events');
     } catch (error) {
         console.error('Failed to initialize app:', error);
+        document.documentElement.classList.remove('intro-pending');   // show the page (and the error)
         // Show error to user
         const contentElement = document.getElementById('page-content');
         if (contentElement) {
